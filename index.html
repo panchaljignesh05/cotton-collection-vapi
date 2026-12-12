@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cotton collection — Ladies Garments &amp; Fashion Wear</title>
 
-  <!-- Standalone App & Theme Settings (Chrome bar hidden on launch) -->
+  <!-- Standalone App & manifest.json Link -->
   <meta name="theme-color" content="#e11d48">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Cotton collection">
-  <link id="dynamicManifestLink" rel="manifest" href="">
+  <link id="dynamicManifestLink" rel="manifest" href="manifest.json">
   <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -25,30 +25,74 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-rose-50 text-slate-900 pb-24 transition-colors duration-200">
+<body class="bg-rose-50 text-slate-900 pb-28 transition-colors duration-200">
 
-  <!-- હેડર (પૂરા બોક્સમાં દુકાનનો ફોટો + ડાર્ક લેયર) -->
-  <header id="mainHeaderBox" class="relative overflow-hidden bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 text-white p-5 shadow-lg min-h-[155px] flex items-center">
-    <img id="shopBannerImg" src="" alt="Shop Banner" class="hidden absolute inset-0 w-full h-full object-cover z-0">
-    <div id="shopBannerOverlay" class="hidden absolute inset-0 bg-gradient-to-r from-black/75 via-black/60 to-rose-950/65 z-0"></div>
+  <!-- Hidden file inputs for Logo, Banner, Item Photo & Restore -->
+  <input type="file" id="shopLogoInput" accept="image/*" class="hidden" onchange="handleShopLogoUpload(event)">
+  <input type="file" id="shopBannerInput" accept="image/*" class="hidden" onchange="handleShopBannerUpload(event)">
+  <input type="file" id="cardItemPhotoInput" accept="image/*" multiple class="hidden" onchange="handleCardPhotoUpload(event)">
+  <input type="file" id="shopRestoreInput" accept=".json,application/json" class="hidden" onchange="importShopBackup(event)">
 
-    <div class="relative z-10 w-full max-w-md mx-auto flex items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 id="shopTitleText" class="text-xl font-black tracking-wide drop-shadow">Cotton collection</h1>
-          <span id="shopSinceBadge" class="text-[10px] bg-black/40 px-2 py-0.5 rounded-full font-bold border border-white/25">Since 2018</span>
+  <!-- હેડર (ઉપર જમણે ખૂણામાં Three-Dot Menu ⋮ સાથે) -->
+  <header id="mainHeaderBox" class="relative overflow-visible bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 text-white p-5 shadow-lg min-h-[155px] flex items-center">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <img id="shopBannerImg" src="" alt="Shop Banner" class="hidden w-full h-full object-cover">
+      <div id="shopBannerOverlay" class="hidden absolute inset-0 bg-gradient-to-r from-black/75 via-black/60 to-rose-950/65"></div>
+    </div>
+
+    <div class="relative z-20 w-full max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div onclick="triggerLogoUpload()" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur border border-white/35 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow">
+          <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-cover">
+          <span id="headerLogoFallback" class="font-black text-base tracking-tight text-white">CC</span>
         </div>
-        <p id="shopSubText" class="text-xs text-rose-100 font-semibold mt-0.5 drop-shadow">
-          Ladies Garments &amp; Fashion Wear • Pan India Delivery Available
-        </p>
-        <p id="shopMetaText" class="text-[11px] text-amber-100 font-semibold mt-0.5 drop-shadow">
-          <i class="fa-solid fa-location-dot mr-1"></i>Vapi • <i class="fa-brands fa-whatsapp mr-0.5"></i>9586761061 • @cottoncollection2018
-        </p>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="shopTitleText" class="text-xl font-black tracking-wide drop-shadow truncate">Cotton collection</h1>
+            <span id="shopSinceBadge" class="text-[10px] bg-black/40 px-2 py-0.5 rounded-full font-bold border border-white/25">Since 2018</span>
+          </div>
+          <p id="shopSubText" class="text-xs text-rose-100 font-semibold mt-0.5 drop-shadow">
+            Ladies Garments &amp; Fashion Wear • Pan India Delivery Available
+          </p>
+          <p id="shopMetaText" class="text-[11px] text-amber-100 font-semibold mt-0.5 drop-shadow">
+            <i class="fa-solid fa-location-dot mr-1"></i>Vapi • <i class="fa-brands fa-whatsapp mr-0.5"></i>9586761061 • @cottoncollection2018
+          </p>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="toggleAdminMode()" id="adminToggleBtn" class="bg-black/45 hover:bg-black/65 px-3 py-1.5 rounded-full text-xs font-bold border border-white/30 shadow">
-          <i class="fa-solid fa-lock mr-1"></i><span id="adminBtnLabel">એડમિન</span>
+
+      <!-- Three Dot Menu (Right Side Top Corner) -->
+      <div class="relative shrink-0">
+        <button type="button" onclick="toggleTopMenu(event)" aria-label="More options" class="bg-black/40 hover:bg-black/60 w-9 h-9 rounded-full flex items-center justify-center border border-white/30 shadow">
+          <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
         </button>
+
+        <div id="topThreeDotMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-56 bg-white text-slate-800 rounded-2xl shadow-2xl border border-rose-100 py-1.5 z-40 text-xs">
+          <button type="button" onclick="menuActionLoginOrLogout()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+            <i class="fa-solid fa-user-shield text-rose-600 w-4"></i>
+            <span id="menuLoginLabel">એડમિન લૉગિન (PIN)</span>
+          </button>
+          <button type="button" onclick="menuActionChangeName()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+            <i class="fa-solid fa-pen-to-square text-amber-600 w-4"></i>
+            <span>દુકાનનું નામ બદલો</span>
+          </button>
+          <button type="button" onclick="menuActionChangeLogo()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+            <i class="fa-solid fa-icons text-indigo-600 w-4"></i>
+            <span>લોગો બદલો</span>
+          </button>
+          <button type="button" onclick="menuActionChangeBanner()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+            <i class="fa-solid fa-image text-pink-600 w-4"></i>
+            <span>હેડર બેનર ફોટો બદલો</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button type="button" onclick="closeTopMenu(); exportShopBackup();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
+            <i class="fa-solid fa-download w-4"></i>
+            <span>બેકઅપ ડાઉનલોડ</span>
+          </button>
+          <button type="button" onclick="closeTopMenu(); document.getElementById('shopRestoreInput').click();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-amber-50 text-amber-700 flex items-center gap-2.5">
+            <i class="fa-solid fa-upload w-4"></i>
+            <span>બેકઅપ રિસ્ટોર</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -74,17 +118,10 @@
     <!-- એડમિન કંટ્રોલ બાર -->
     <div id="adminControls" class="hidden bg-white rounded-2xl p-3.5 shadow border border-rose-200 space-y-3">
       <div class="flex items-center justify-between gap-1 flex-wrap">
-        <span class="text-xs font-black text-rose-700"><i class="fa-solid fa-sliders mr-1"></i>એડમિન પેનલ</span>
-        <div class="flex gap-1.5 flex-wrap">
-          <button type="button" onclick="document.getElementById('shopBannerInput').click()" class="bg-indigo-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">
-            <i class="fa-solid fa-image mr-1"></i>દુકાન ફોટો
-          </button>
-          <input type="file" id="shopBannerInput" accept="image/*" class="hidden" onchange="handleShopBannerUpload(event)">
-          <button type="button" onclick="openShopSettings()" class="bg-slate-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">દુકાન વિગત</button>
-          <button type="button" onclick="exportShopBackup()" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">બેકઅપ</button>
-          <button type="button" onclick="document.getElementById('shopRestoreInput').click()" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">રિસ્ટોર</button>
-          <input type="file" id="shopRestoreInput" accept=".json,application/json" class="hidden" onchange="importShopBackup(event)">
-        </div>
+        <span class="text-xs font-black text-rose-700"><i class="fa-solid fa-sliders mr-1"></i>એડમિન પેનલ (Active)</span>
+        <button type="button" onclick="toggleAdminMode()" class="bg-slate-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">
+          લૉક કરો
+        </button>
       </div>
 
       <!-- નવી આઈટમ ઉમેરવાનું ફોર્મ -->
@@ -146,6 +183,12 @@
 
   </main>
 
+  <!-- Bottom Right Corner Floating Admin PIN Button -->
+  <button type="button" onclick="toggleAdminMode()" id="floatingAdminPinBtn" class="fixed bottom-4 right-4 z-30 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 rounded-full shadow-xl border border-white/30 flex items-center gap-1.5 text-xs font-black">
+    <i class="fa-solid fa-key"></i>
+    <span id="floatingPinLabel">PIN / એડમિન</span>
+  </button>
+
   <!-- Install Steps Modal -->
   <div id="installStepsModal" onclick="closeInstallStepsModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="max-w-sm w-full bg-white rounded-2xl p-4 shadow-2xl space-y-3 text-slate-800">
@@ -190,6 +233,7 @@
     let isAdmin = false;
     let adminPin = localStorage.getItem("cotton_collection_pin_v1") || "1234";
     let pendingItemPhotos = [];
+    let activeCardPhotoTargetId = null;
 
     let modalPhotosList = [];
     let modalPhotoIndex = 0;
@@ -202,6 +246,7 @@
       insta: "cottoncollection2018",
       phone: "9586761061",
       location: "Vapi",
+      logoPhoto: "",
       bannerPhoto: ""
     };
 
@@ -220,7 +265,68 @@
 
     let khataEntries = JSON.parse(localStorage.getItem("cotton_collection_khata_v1") || "[]");
 
+    document.addEventListener("click", () => closeTopMenu());
+
+    function toggleTopMenu(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById("topThreeDotMenu").classList.toggle("hidden");
+    }
+
+    function closeTopMenu() {
+      const menu = document.getElementById("topThreeDotMenu");
+      if (menu) menu.classList.add("hidden");
+    }
+
+    function ensureAdminAccess() {
+      if (isAdmin) return true;
+      const pin = prompt("એડમિન PIN દાખલ કરો (ડિફોલ્ટ: 1234):");
+      if (pin === adminPin) {
+        isAdmin = true;
+        renderHeader();
+        renderItems();
+        return true;
+      }
+      alert("ખોટો PIN!");
+      return false;
+    }
+
+    function menuActionLoginOrLogout() {
+      closeTopMenu();
+      toggleAdminMode();
+    }
+
+    function menuActionChangeName() {
+      closeTopMenu();
+      if (!ensureAdminAccess()) return;
+      const nextName = prompt("દુકાનનું નામ:", shopInfo.name);
+      if (nextName && nextName.trim()) shopInfo.name = nextName.trim();
+      const nextPhone = prompt("WhatsApp નંબર:", shopInfo.phone);
+      if (nextPhone && nextPhone.trim()) shopInfo.phone = nextPhone.trim();
+      const nextLoc = prompt("લોકેશન:", shopInfo.location);
+      if (nextLoc && nextLoc.trim()) shopInfo.location = nextLoc.trim();
+      saveShopState();
+      renderHeader();
+      applyAppIconState();
+    }
+
+    function triggerLogoUpload() {
+      if (!ensureAdminAccess()) return;
+      document.getElementById("shopLogoInput").click();
+    }
+
+    function menuActionChangeLogo() {
+      closeTopMenu();
+      triggerLogoUpload();
+    }
+
+    function menuActionChangeBanner() {
+      closeTopMenu();
+      if (!ensureAdminAccess()) return;
+      document.getElementById("shopBannerInput").click();
+    }
+
     function buildDefaultLogoDataUrl() {
+      const initials = (shopInfo.name || "CC").trim().slice(0, 2).toUpperCase();
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -231,39 +337,16 @@
         </defs>
         <rect width="512" height="512" rx="112" fill="url(#g)"/>
         <circle cx="256" cy="222" r="105" fill="rgba(255,255,255,0.16)"/>
-        <text x="256" y="255" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="136" font-weight="900">CC</text>
-        <text x="256" y="365" text-anchor="middle" fill="#ffe4e6" font-family="system-ui,sans-serif" font-size="40" font-weight="800">COTTON</text>
+        <text x="256" y="255" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="136" font-weight="900">${initials}</text>
+        <text x="256" y="365" text-anchor="middle" fill="#ffe4e6" font-family="system-ui,sans-serif" font-size="38" font-weight="800">COTTON</text>
       </svg>`;
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
-    function applyAppManifestAndIcon() {
-      const iconUrl = shopInfo.bannerPhoto || buildDefaultLogoDataUrl();
+    function applyAppIconState() {
+      const iconUrl = shopInfo.logoPhoto || shopInfo.bannerPhoto || buildDefaultLogoDataUrl();
       document.getElementById("dynamicAppleIcon").href = iconUrl;
 
-      const manifestObj = {
-        name: shopInfo.name || "Cotton collection",
-        short_name: shopInfo.name || "Cotton collection",
-        start_url: "./",
-        scope: "./",
-        display: "standalone",
-        background_color: "#fff1f2",
-        theme_color: "#e11d48",
-        icons: [
-          {
-            src: iconUrl,
-            sizes: "512x512",
-            type: shopInfo.bannerPhoto ? "image/jpeg" : "image/svg+xml",
-            purpose: "any"
-          }
-        ]
-      };
-
-      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      const manifestUrl = URL.createObjectURL(blob);
-      document.getElementById("dynamicManifestLink").href = manifestUrl;
-
-      // Hide install guide once already running in standalone mode
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       const guide = document.getElementById("installGuideCard");
       if (guide) guide.classList.toggle("hidden", isStandalone);
@@ -308,6 +391,19 @@
       reader.readAsDataURL(file);
     }
 
+    function handleShopLogoUpload(ev) {
+      if (!isAdmin) return;
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 512, 0.88, function (dataUrl) {
+        shopInfo.logoPhoto = dataUrl;
+        saveShopState();
+        renderHeader();
+        applyAppIconState();
+      });
+      ev.target.value = "";
+    }
+
     function handleShopBannerUpload(ev) {
       if (!isAdmin) return;
       const file = ev.target.files && ev.target.files[0];
@@ -316,7 +412,7 @@
         shopInfo.bannerPhoto = dataUrl;
         saveShopState();
         renderHeader();
-        applyAppManifestAndIcon();
+        applyAppIconState();
       });
       ev.target.value = "";
     }
@@ -337,6 +433,36 @@
         });
       });
       ev.target.value = "";
+    }
+
+    function triggerAddPhotoToExistingItem(itemId) {
+      if (!ensureAdminAccess()) return;
+      activeCardPhotoTargetId = itemId;
+      document.getElementById("cardItemPhotoInput").click();
+    }
+
+    function handleCardPhotoUpload(ev) {
+      const files = Array.from(ev.target.files || []);
+      const targetId = activeCardPhotoTargetId;
+      activeCardPhotoTargetId = null;
+      ev.target.value = "";
+      if (!files.length || !targetId) return;
+
+      const item = items.find((x) => x.id === targetId);
+      if (!item) return;
+      if (!Array.isArray(item.photos)) item.photos = [];
+
+      let loadedCount = 0;
+      files.forEach((file) => {
+        compressImageFile(file, 900, 0.88, function (dataUrl) {
+          item.photos.push(dataUrl);
+          loadedCount += 1;
+          if (loadedCount === files.length) {
+            saveShopState();
+            renderItems();
+          }
+        });
+      });
     }
 
     function scrollItemGallery(itemId, dir) {
@@ -381,6 +507,18 @@
       document.getElementById("shopMetaText").innerHTML =
         `<i class="fa-solid fa-location-dot mr-1"></i>${shopInfo.location} • <i class="fa-brands fa-whatsapp mr-0.5"></i>${shopInfo.phone} • @${shopInfo.insta || "cottoncollection2018"}`;
 
+      const logoImg = document.getElementById("headerLogoImg");
+      const logoFallback = document.getElementById("headerLogoFallback");
+      if (shopInfo.logoPhoto) {
+        logoImg.src = shopInfo.logoPhoto;
+        logoImg.classList.remove("hidden");
+        logoFallback.classList.add("hidden");
+      } else {
+        logoImg.classList.add("hidden");
+        logoFallback.classList.remove("hidden");
+        logoFallback.innerText = (shopInfo.name || "CC").trim().slice(0, 2).toUpperCase();
+      }
+
       const bannerImg = document.getElementById("shopBannerImg");
       const overlay = document.getElementById("shopBannerOverlay");
       if (shopInfo.bannerPhoto) {
@@ -393,7 +531,8 @@
       }
 
       document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
-      document.getElementById("adminBtnLabel").innerText = isAdmin ? "બહાર નીકળો" : "એડમિન";
+      document.getElementById("menuLoginLabel").innerText = isAdmin ? "એડમિન લૉગઆઉટ" : "એડમિન લૉગિન (PIN)";
+      document.getElementById("floatingPinLabel").innerText = isAdmin ? "એડમિન ON" : "PIN / એડમિન";
     }
 
     function toggleAdminMode() {
@@ -403,7 +542,7 @@
         renderItems();
         return;
       }
-      const pin = prompt("એડમિન PIN દાખલ કરો:");
+      const pin = prompt("એડમિન PIN દાખલ કરો (ડિફોલ્ટ: 1234):");
       if (pin === adminPin) {
         isAdmin = true;
         renderHeader();
@@ -411,19 +550,6 @@
       } else {
         alert("ખોટો PIN!");
       }
-    }
-
-    function openShopSettings() {
-      if (!isAdmin) return;
-      const nextName = prompt("દુકાનનું નામ:", shopInfo.name);
-      if (nextName && nextName.trim()) shopInfo.name = nextName.trim();
-      const nextPhone = prompt("WhatsApp નંબર:", shopInfo.phone);
-      if (nextPhone && nextPhone.trim()) shopInfo.phone = nextPhone.trim();
-      const nextLoc = prompt("લોકેશન:", shopInfo.location);
-      if (nextLoc && nextLoc.trim()) shopInfo.location = nextLoc.trim();
-      saveShopState();
-      renderHeader();
-      applyAppManifestAndIcon();
     }
 
     function renderTabs() {
@@ -561,7 +687,12 @@
           ${galleryHtml}
           <div class="p-3.5 flex items-center justify-between gap-2.5">
             <div class="min-w-0">
-              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${item.category}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${item.category}</span>
+                <button type="button" onclick="triggerAddPhotoToExistingItem(${item.id})" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <i class="fa-solid fa-camera mr-0.5"></i>+ ફોટો ઉમેરો
+                </button>
+              </div>
               <h3 class="font-black text-sm text-slate-900 mt-1">${item.name}</h3>
               <p class="text-xs text-slate-600">સાઈઝ: <b>${item.size}</b> • સ્ટોક: <b>${item.stock}</b></p>
               <p class="text-sm font-black text-emerald-700 mt-0.5">₹${Number(item.price).toLocaleString()}</p>
@@ -658,7 +789,7 @@
         renderHeader();
         renderItems();
         renderKhata();
-        applyAppManifestAndIcon();
+        applyAppIconState();
         alert("બેકઅપ રિસ્ટોર થઈ ગયો!");
       } catch (_) {
         alert("બેકઅપ ફાઇલ વાંચવામાં ભૂલ આવી.");
@@ -670,7 +801,7 @@
     renderTabs();
     renderItems();
     renderKhata();
-    applyAppManifestAndIcon();
+    applyAppIconState();
   </script>
 </body>
 </html>
