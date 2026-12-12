@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotton collection — Ladies Garments &amp; Fashion Wear</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="bg-rose-50 text-slate-900 pb-24 transition-colors duration-200">
+
+  <!-- હેડર -->
+  <header class="bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 text-white p-4 shadow-lg">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="shopTitleText" class="text-xl font-black tracking-wide">Cotton collection</h1>
+          <span id="shopSinceBadge" class="text-[10px] bg-black/30 px-2 py-0.5 rounded-full font-bold border border-white/25">Since 2018</span>
+        </div>
+        <p id="shopSubText" class="text-xs text-rose-100 font-semibold mt-0.5">
+          Ladies Garments &amp; Fashion Wear • Pan India Delivery Available
+        </p>
+        <p id="shopMetaText" class="text-[11px] text-amber-100 font-semibold mt-0.5">
+          <i class="fa-solid fa-location-dot mr-1"></i>Vapi • <i class="fa-brands fa-whatsapp mr-0.5"></i>9586761061 • @cottoncollection2018
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="toggleAdminMode()" id="adminToggleBtn" class="bg-black/35 hover:bg-black/50 px-3 py-1.5 rounded-full text-xs font-bold border border-white/30">
+          <i class="fa-solid fa-lock mr-1"></i><span id="adminBtnLabel">એડમિન</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto p-4 space-y-4">
+
+    <!-- એડમિન કંટ્રોલ બાર -->
+    <div id="adminControls" class="hidden bg-white rounded-2xl p-3.5 shadow border border-rose-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-black text-rose-700"><i class="fa-solid fa-sliders mr-1"></i>એડમિન પેનલ</span>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="openShopSettings()" class="bg-slate-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">દુકાન વિગત</button>
+          <button type="button" onclick="exportShopBackup()" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">બેકઅપ</button>
+          <button type="button" onclick="document.getElementById('shopRestoreInput').click()" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">રિસ્ટોર</button>
+          <input type="file" id="shopRestoreInput" accept=".json,application/json" class="hidden" onchange="importShopBackup(event)">
+        </div>
+      </div>
+
+      <!-- નવી આઈટમ ઉમેરવાનું ફોર્મ -->
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <select id="newCat" class="p-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+          <option value="Kurti">Kurti (કુર્તી)</option>
+          <option value="Dress">Dress (ડ્રેસ)</option>
+          <option value="Bedsheet">Bedsheet (બેડશીટ)</option>
+          <option value="Towel">Towel (ટોવેલ)</option>
+          <option value="Nighty">Nighty (નાઈટી)</option>
+        </select>
+        <input type="text" id="newName" placeholder="ડિઝાઈન / નામ" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+        <input type="text" id="newSize" placeholder="સાઈઝ (દા.ત. L to 4XL)" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+        <input type="number" id="newPrice" placeholder="કિંમત ₹" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+        <input type="number" id="newStock" placeholder="સ્ટોક (નંગ)" value="10" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+        <button type="button" onclick="addNewItem()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl py-2 shadow">
+          + આઈટમ ઉમેરો
+        </button>
+      </div>
+    </div>
+
+    <!-- ૫ કેટેગરી ટેબ્સ -->
+    <div class="flex gap-1.5 overflow-x-auto pb-1" id="categoryTabs"></div>
+
+    <!-- શોધ બોક્સ -->
+    <input type="text" id="searchItemInput" oninput="renderItems()" placeholder="Dress, Kurti, Bedsheet, Towel કે Nighty શોધો..." class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white shadow-sm">
+
+    <!-- આઈટમ્સ લિસ્ટ -->
+    <div id="itemsList" class="space-y-2.5"></div>
+
+    <!-- રોજનું વેચાણ અને ઉધાર ખાતું -->
+    <div class="bg-white rounded-2xl p-4 shadow border border-rose-100 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black text-slate-800"><i class="fa-solid fa-book-open text-rose-600 mr-1"></i>વેચાણ &amp; ઉધાર ખાતું</h2>
+        <span id="todaySalesBadge" class="text-xs font-black bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">કુલ નોંધ: ₹0</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <input type="text" id="khataCustomer" placeholder="ગ્રાહક નામ" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+        <input type="number" id="khataAmount" placeholder="રકમ ₹" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+        <select id="khataType" class="p-2 rounded-xl border border-slate-300 bg-slate-50 font-bold">
+          <option value="Paid">રોકડ / UPI</option>
+          <option value="Due">ઉધાર (બાકી)</option>
+        </select>
+      </div>
+      <button type="button" onclick="addKhataEntry()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">
+        હિસાબ નોંધો
+      </button>
+
+      <div id="khataList" class="space-y-1.5 max-h-52 overflow-y-auto text-xs"></div>
+    </div>
+
+  </main>
+
+  <script>
+    const CATEGORIES = ["All", "Dress", "Kurti", "Bedsheet", "Towel", "Nighty"];
+    let activeCategory = "All";
+    let isAdmin = false;
+    let adminPin = localStorage.getItem("cotton_collection_pin_v1") || "1234";
+
+    let shopInfo = JSON.parse(localStorage.getItem("cotton_collection_info_v1") || "null") || {
+      name: "Cotton collection",
+      since: "Since 2018",
+      tagline: "Ladies Garments & Fashion Wear • Pan India Delivery Available",
+      insta: "cottoncollection2018",
+      phone: "9586761061",
+      location: "Vapi"
+    };
+
+    let items = JSON.parse(localStorage.getItem("cotton_collection_items_v1") || "null") || [
+      { id: 1, category: "Kurti", name: "Pure Cotton Plazo Set", size: "L to 4XL", price: 650, stock: 12 },
+      { id: 2, category: "Dress", name: "Festive Designer Dress", size: "M, L, XL, XXL", price: 1150, stock: 8 },
+      { id: 3, category: "Bedsheet", name: "Cotton Double Bedsheet + 2 Pillow", size: "Double", price: 750, stock: 10 },
+      { id: 4, category: "Towel", name: "Soft Bath Towel", size: "Standard", price: 280, stock: 15 },
+      { id: 5, category: "Nighty", name: "Comfort Cotton Nighty", size: "Free Size", price: 360, stock: 14 }
+    ];
+
+    let khataEntries = JSON.parse(localStorage.getItem("cotton_collection_khata_v1") || "[]");
+
+    function saveShopState() {
+      localStorage.setItem("cotton_collection_info_v1", JSON.stringify(shopInfo));
+      localStorage.setItem("cotton_collection_items_v1", JSON.stringify(items));
+      localStorage.setItem("cotton_collection_khata_v1", JSON.stringify(khataEntries));
+      localStorage.setItem("cotton_collection_pin_v1", adminPin);
+    }
+
+    function renderHeader() {
+      document.title = `${shopInfo.name} — Ladies Garments & Fashion Wear`;
+      document.getElementById("shopTitleText").innerText = shopInfo.name;
+      document.getElementById("shopSinceBadge").innerText = shopInfo.since || "Since 2018";
+      document.getElementById("shopSubText").innerText = shopInfo.tagline || "Ladies Garments & Fashion Wear • Pan India Delivery Available";
+      document.getElementById("shopMetaText").innerHTML =
+        `<i class="fa-solid fa-location-dot mr-1"></i>${shopInfo.location} • <i class="fa-brands fa-whatsapp mr-0.5"></i>${shopInfo.phone} • @${shopInfo.insta || "cottoncollection2018"}`;
+      document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminBtnLabel").innerText = isAdmin ? "બહાર નીકળો" : "એડમિન";
+    }
+
+    function toggleAdminMode() {
+      if (isAdmin) {
+        isAdmin = false;
+        renderHeader();
+        renderItems();
+        return;
+      }
+      const pin = prompt("એડમિન PIN દાખલ કરો:");
+      if (pin === adminPin) {
+        isAdmin = true;
+        renderHeader();
+        renderItems();
+      } else {
+        alert("ખોટો PIN!");
+      }
+    }
+
+    function openShopSettings() {
+      if (!isAdmin) return;
+      const nextName = prompt("દુકાનનું નામ:", shopInfo.name);
+      if (nextName && nextName.trim()) shopInfo.name = nextName.trim();
+      const nextPhone = prompt("WhatsApp નંબર:", shopInfo.phone);
+      if (nextPhone && nextPhone.trim()) shopInfo.phone = nextPhone.trim();
+      const nextLoc = prompt("લોકેશન:", shopInfo.location);
+      if (nextLoc && nextLoc.trim()) shopInfo.location = nextLoc.trim();
+      saveShopState();
+      renderHeader();
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("categoryTabs");
+      wrap.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const active = cat === activeCategory;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => { activeCategory = cat; renderTabs(); renderItems(); };
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm ${
+          active ? "bg-rose-600 text-white" : "bg-white text-slate-700 border border-rose-200"
+        }`;
+        btn.innerText = cat === "All" ? "બધું" : cat;
+        wrap.appendChild(btn);
+      });
+    }
+
+    function addNewItem() {
+      if (!isAdmin) return;
+      const category = document.getElementById("newCat").value;
+      const name = document.getElementById("newName").value.trim();
+      const size = document.getElementById("newSize").value.trim() || "Free Size";
+      const price = Number(document.getElementById("newPrice").value || 0);
+      const stock = Number(document.getElementById("newStock").value || 1);
+      if (!name || !price) {
+        alert("કૃપા કરીને આઈટમનું નામ અને કિંમત લખો.");
+        return;
+      }
+      items.unshift({ id: Date.now(), category, name, size, price, stock });
+      document.getElementById("newName").value = "";
+      document.getElementById("newPrice").value = "";
+      saveShopState();
+      renderItems();
+    }
+
+    function adjustStock(id, delta) {
+      if (!isAdmin) return;
+      const item = items.find((x) => x.id === id);
+      if (!item) return;
+      item.stock = Math.max(0, item.stock + delta);
+      saveShopState();
+      renderItems();
+    }
+
+    function deleteItem(id) {
+      if (!isAdmin) return;
+      if (!confirm("આ આઈટમ કાઢી નાખવી છે?")) return;
+      items = items.filter((x) => x.id !== id);
+      saveShopState();
+      renderItems();
+    }
+
+    function orderOnWhatsApp(item) {
+      const phone = String(shopInfo.phone || "9586761061").replace(/\D/g, "");
+      const waPhone = phone.length === 10 ? "91" + phone : phone;
+      const msg =
+        `નમસ્તે *${shopInfo.name}* (${shopInfo.location}),\n` +
+        `મારે આ આઈટમનો ઓર્ડર કરવો છે:\n` +
+        `• કેટેગરી: *${item.category}*\n` +
+        `• આઈટમ: *${item.name}*\n` +
+        `• સાઈઝ: *${item.size}*\n` +
+        `• કિંમત: *₹${Number(item.price).toLocaleString()}*`;
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function renderItems() {
+      const q = (document.getElementById("searchItemInput").value || "").trim().toLowerCase();
+      const list = document.getElementById("itemsList");
+      list.innerHTML = "";
+
+      const filtered = items.filter((item) => {
+        const catOk = activeCategory === "All" || item.category === activeCategory;
+        const qOk = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.size.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-white rounded-2xl">કોઈ આઈટમ મળી નથી.</p>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-3.5 shadow-sm border border-rose-100 flex items-center justify-between gap-2";
+        card.innerHTML = `
+          <div>
+            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${item.category}</span>
+            <h3 class="font-black text-sm text-slate-900 mt-1">${item.name}</h3>
+            <p class="text-xs text-slate-600">સાઈઝ: <b>${item.size}</b> • સ્ટોક: <b>${item.stock}</b></p>
+            <p class="text-sm font-black text-emerald-700 mt-0.5">₹${Number(item.price).toLocaleString()}</p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <button type="button" onclick='orderOnWhatsApp(${JSON.stringify(item).replace(/'/g, "&apos;")})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">
+              <i class="fa-brands fa-whatsapp mr-1"></i>ઓર્ડર કરો
+            </button>
+            ${isAdmin ? `
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="adjustStock(${item.id}, -1)" class="px-2 py-0.5 rounded bg-slate-200 text-xs font-bold">-</button>
+                <button type="button" onclick="adjustStock(${item.id}, 1)" class="px-2 py-0.5 rounded bg-slate-200 text-xs font-bold">+</button>
+                <button type="button" onclick="deleteItem(${item.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addKhataEntry() {
+      const customer = document.getElementById("khataCustomer").value.trim() || "ગ્રાહક";
+      const amount = Number(document.getElementById("khataAmount").value || 0);
+      const type = document.getElementById("khataType").value;
+      if (!amount) {
+        alert("કૃપા કરીને રકમ લખો.");
+        return;
+      }
+      khataEntries.unshift({
+        id: Date.now(),
+        customer,
+        amount,
+        type,
+        date: new Date().toLocaleDateString("gu-IN")
+      });
+      document.getElementById("khataCustomer").value = "";
+      document.getElementById("khataAmount").value = "";
+      saveShopState();
+      renderKhata();
+    }
+
+    function renderKhata() {
+      const list = document.getElementById("khataList");
+      list.innerHTML = "";
+      let total = 0;
+
+      khataEntries.forEach((e) => {
+        total += Number(e.amount || 0);
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200";
+        row.innerHTML = `
+          <div>
+            <p class="font-bold text-slate-800">${e.customer} <span class="text-[10px] text-slate-400">(${e.date})</span></p>
+            <span class="text-[10px] font-bold ${e.type === "Due" ? "text-red-600" : "text-emerald-700"}">${e.type === "Due" ? "ઉધાર બાકી" : "જમા / રોકડ"}</span>
+          </div>
+          <span class="font-black text-slate-900">₹${Number(e.amount).toLocaleString()}</span>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById("todaySalesBadge").innerText = `કુલ નોંધ: ₹${total.toLocaleString()}`;
+      if (!khataEntries.length) {
+        list.innerHTML = `<p class="text-slate-400 text-center py-2 italic">હજુ કોઈ હિસાબ નોંધાયો નથી.</p>`;
+      }
+    }
+
+    function exportShopBackup() {
+      const data = { shopInfo, items, khataEntries, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Cotton_Collection_Backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importShopBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed.shopInfo) shopInfo = parsed.shopInfo;
+        if (Array.isArray(parsed.items)) items = parsed.items;
+        if (Array.isArray(parsed.khataEntries)) khataEntries = parsed.khataEntries;
+        saveShopState();
+        renderHeader();
+        renderItems();
+        renderKhata();
+        alert("બેકઅપ રિસ્ટોર થઈ ગયો!");
+      } catch (_) {
+        alert("બેકઅપ ફાઇલ વાંચવામાં ભૂલ આવી.");
+      }
+      ev.target.value = "";
+    }
+
+    renderHeader();
+    renderTabs();
+    renderItems();
+    renderKhata();
+  </script>
+</body>
+</html>
