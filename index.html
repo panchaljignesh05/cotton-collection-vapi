@@ -27,13 +27,13 @@
 </head>
 <body class="bg-rose-50 text-slate-900 pb-24 transition-colors duration-200">
 
-  <!-- Hidden file inputs for Logo, Banner, Item Photo & Restore -->
+  <!-- Hidden file inputs (Admin only) -->
   <input type="file" id="shopLogoInput" accept="image/*" class="hidden" onchange="handleShopLogoUpload(event)">
   <input type="file" id="shopBannerInput" accept="image/*" class="hidden" onchange="handleShopBannerUpload(event)">
   <input type="file" id="cardItemPhotoInput" accept="image/*" multiple class="hidden" onchange="handleCardPhotoUpload(event)">
   <input type="file" id="shopRestoreInput" accept=".json,application/json" class="hidden" onchange="importShopBackup(event)">
 
-  <!-- હેડર બોક્સ (Right Side Top Corner માં Three-Dot Menu ⋮ સાથે) -->
+  <!-- હેડર બોક્સ -->
   <header id="mainHeaderBox" class="relative overflow-visible bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 text-white p-4 shadow-lg min-h-[160px] flex items-start">
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
       <img id="shopBannerImg" src="" alt="Shop Banner" class="hidden w-full h-full object-cover">
@@ -42,14 +42,14 @@
 
     <div class="relative z-20 w-full max-w-md mx-auto flex items-start justify-between gap-2">
       <div class="flex items-start gap-3 min-w-0 pt-0.5">
-        <div onclick="triggerLogoUpload()" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur border border-white/35 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow">
+        <div onclick="handleLogoClick()" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur border border-white/35 flex items-center justify-center overflow-hidden shrink-0 shadow">
           <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-cover">
           <span id="headerLogoFallback" class="font-black text-base tracking-tight text-white">CC</span>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="shopTitleText" class="text-xl font-black tracking-wide drop-shadow truncate">Cotton collection</h1>
-            <span id="shopSinceBadge" class="text-[10px] bg-black/40 px-2 py-0.5 rounded-full font-bold border border-white/25">Since 2018</span>
+            <span id="shopSinceBadge" onclick="handleSecretBadgeTap()" class="text-[10px] bg-black/40 px-2 py-0.5 rounded-full font-bold border border-white/25 select-none">Since 2018</span>
           </div>
           <p id="shopSubText" class="text-xs text-rose-100 font-semibold mt-0.5 drop-shadow">
             Ladies Garments &amp; Fashion Wear • All India Delivery Available
@@ -66,33 +66,7 @@
           <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
         </button>
 
-        <div id="topThreeDotMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 top-10 w-56 bg-white text-slate-800 rounded-2xl shadow-2xl border border-rose-100 py-1.5 z-40 text-xs">
-          <button type="button" onclick="menuActionLoginOrLogout()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-            <i class="fa-solid fa-user-shield text-rose-600 w-4"></i>
-            <span id="menuLoginLabel">એડમિન લૉગિન (PIN)</span>
-          </button>
-          <button type="button" onclick="menuActionChangeName()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-            <i class="fa-solid fa-pen-to-square text-amber-600 w-4"></i>
-            <span>દુકાનનું નામ બદલો</span>
-          </button>
-          <button type="button" onclick="menuActionChangeLogo()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-            <i class="fa-solid fa-icons text-indigo-600 w-4"></i>
-            <span>લોગો બદલો</span>
-          </button>
-          <button type="button" onclick="menuActionChangeBanner()" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-            <i class="fa-solid fa-image text-pink-600 w-4"></i>
-            <span>હેડર બેનર ફોટો બદલો</span>
-          </button>
-          <div class="my-1 border-t border-slate-100"></div>
-          <button type="button" onclick="closeTopMenu(); exportShopBackup();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
-            <i class="fa-solid fa-download w-4"></i>
-            <span>બેકઅપ ડાઉનલોડ</span>
-          </button>
-          <button type="button" onclick="closeTopMenu(); document.getElementById('shopRestoreInput').click();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-amber-50 text-amber-700 flex items-center gap-2.5">
-            <i class="fa-solid fa-upload w-4"></i>
-            <span>બેકઅપ રિસ્ટોર</span>
-          </button>
-        </div>
+        <div id="topThreeDotMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 top-10 w-56 bg-white text-slate-800 rounded-2xl shadow-2xl border border-rose-100 py-1.5 z-40 text-xs"></div>
       </div>
     </div>
   </header>
@@ -115,40 +89,11 @@
       </button>
     </div>
 
-    <!-- એડમિન કંટ્રોલ બાર -->
-    <div id="adminControls" class="hidden bg-white rounded-2xl p-3.5 shadow border border-rose-200 space-y-3">
-      <div class="flex items-center justify-between gap-1 flex-wrap">
-        <span class="text-xs font-black text-rose-700"><i class="fa-solid fa-sliders mr-1"></i>એડમિન પેનલ (Active)</span>
-        <button type="button" onclick="toggleAdminMode()" class="bg-slate-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">
-          લૉક કરો
-        </button>
-      </div>
+    <!-- એડમિન કંટ્રોલ બાર (ફક્ત Admin લૉગિન પછી જ અંદર HTML બનશે) -->
+    <div id="adminControlsMount"></div>
 
-      <!-- નવી આઈટમ ઉમેરવાનું ફોર્મ -->
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <select id="newCat" class="p-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
-          <option value="Kurti">Kurti (કુર્તી)</option>
-          <option value="Dress">Dress (ડ્રેસ)</option>
-          <option value="Bedsheet">Bedsheet (બેડશીટ)</option>
-          <option value="Towel">Towel (ટોવેલ)</option>
-          <option value="Nighty">Nighty (નાઈટી)</option>
-        </select>
-        <input type="text" id="newName" placeholder="ડિઝાઈન / નામ" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
-        <input type="text" id="newSize" placeholder="સાઈઝ (દા.ત. L to 4XL)" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
-        <input type="number" id="newPrice" placeholder="કિંમત ₹" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
-        <input type="number" id="newStock" placeholder="સ્ટોક (નંગ)" value="10" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
-
-        <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-dashed border-rose-400 bg-rose-50 text-rose-700 font-bold cursor-pointer">
-          <i class="fa-solid fa-images"></i>
-          <span id="newItemPhotoLabel">ફોટા પસંદ કરો (1+)</span>
-          <input type="file" id="newItemPhotoInput" accept="image/*" multiple class="hidden" onchange="handleNewItemPhotos(event)">
-        </label>
-
-        <button type="button" onclick="addNewItem()" class="col-span-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl py-2.5 shadow">
-          + આઈટમ ઉમેરો
-        </button>
-      </div>
-    </div>
+    <!-- 🔥 SALE OFFER બોક્સ (જ્યારે સેલ ચાલુ હોય ત્યારે બધા ગ્રાહકોને દેખાશે) -->
+    <div id="saleOfferPublicMount"></div>
 
     <!-- ૫ કેટેગરી ટેબ્સ -->
     <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="categoryTabs"></div>
@@ -159,27 +104,8 @@
     <!-- આઈટમ્સ લિસ્ટ -->
     <div id="itemsList" class="space-y-3"></div>
 
-    <!-- રોજનું વેચાણ અને ઉધાર ખાતું -->
-    <div class="bg-white rounded-2xl p-4 shadow border border-rose-100 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-black text-slate-800"><i class="fa-solid fa-book-open text-rose-600 mr-1"></i>વેચાણ &amp; ઉધાર ખાતું</h2>
-        <span id="todaySalesBadge" class="text-xs font-black bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">કુલ નોંધ: ₹0</span>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2 text-xs">
-        <input type="text" id="khataCustomer" placeholder="ગ્રાહક નામ" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
-        <input type="number" id="khataAmount" placeholder="રકમ ₹" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
-        <select id="khataType" class="p-2 rounded-xl border border-slate-300 bg-slate-50 font-bold">
-          <option value="Paid">રોકડ / UPI</option>
-          <option value="Due">ઉધાર (બાકી)</option>
-        </select>
-      </div>
-      <button type="button" onclick="addKhataEntry()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">
-        હિસાબ નોંધો
-      </button>
-
-      <div id="khataList" class="space-y-1.5 max-h-52 overflow-y-auto text-xs"></div>
-    </div>
+    <!-- વેચાણ અને ઉધાર ખાતું (ફક્ત Admin લૉગિન પછી જ અંદર HTML બનશે) -->
+    <div id="adminKhataMount"></div>
 
   </main>
 
@@ -226,7 +152,11 @@
     let isAdmin = false;
     let adminPin = localStorage.getItem("cotton_collection_pin_v1") || "1234";
     let pendingItemPhotos = [];
+    let pendingSalePhotos = [];
     let activeCardPhotoTargetId = null;
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
 
     let modalPhotosList = [];
     let modalPhotoIndex = 0;
@@ -262,12 +192,81 @@
       photos: Array.isArray(it.photos) ? it.photos : (it.photo ? [it.photo] : [])
     }));
 
+    // Sale Offer State (Title, Start Date, Days, End Date, Active Flag, Sale Items)
+    function todayIsoDate() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysToIso(isoStr, daysCount) {
+      const base = isoStr ? new Date(isoStr + "T00:00:00") : new Date();
+      base.setDate(base.getDate() + Math.max(0, Number(daysCount || 1) - 1));
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, "0");
+      const day = String(base.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return "";
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    let saleCampaign = JSON.parse(localStorage.getItem("cotton_collection_sale_v1") || "null") || {
+      active: false,
+      title: "Special Dhamaka Sale Offer",
+      startDate: todayIsoDate(),
+      days: 3,
+      endDate: addDaysToIso(todayIsoDate(), 3),
+      items: []
+    };
+
     let khataEntries = JSON.parse(localStorage.getItem("cotton_collection_khata_v1") || "[]");
 
     document.addEventListener("click", () => closeTopMenu());
 
+    function handleSecretBadgeTap() {
+      if (isAdmin) return;
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        promptAdminUnlock();
+      }
+    }
+
+    function promptAdminUnlock() {
+      const pin = prompt("એડમિન PIN દાખલ કરો:");
+      if (pin === adminPin) {
+        isAdmin = true;
+        renderAllAdminAndCustomerViews();
+      } else if (pin !== null) {
+        alert("ખોટો PIN!");
+      }
+    }
+
+    function lockAdminMode() {
+      isAdmin = false;
+      if (window.location.search.includes("admin=")) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      renderAllAdminAndCustomerViews();
+    }
+
+    function handleLogoClick() {
+      if (!isAdmin) return;
+      document.getElementById("shopLogoInput").click();
+    }
+
     function toggleTopMenu(ev) {
       if (ev) ev.stopPropagation();
+      renderTopMenu();
       document.getElementById("topThreeDotMenu").classList.toggle("hidden");
     }
 
@@ -276,27 +275,60 @@
       if (menu) menu.classList.add("hidden");
     }
 
-    function ensureAdminAccess() {
-      if (isAdmin) return true;
-      const pin = prompt("એડમિન PIN દાખલ કરો (ડિફોલ્ટ: 1234):");
-      if (pin === adminPin) {
-        isAdmin = true;
-        renderHeader();
-        renderItems();
-        return true;
+    function renderTopMenu() {
+      const menu = document.getElementById("topThreeDotMenu");
+      if (!isAdmin) {
+        menu.innerHTML = `
+          <button type="button" onclick="closeTopMenu(); showInstallStepsModal();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+            <i class="fa-solid fa-mobile-screen-button text-rose-600 w-4"></i>
+            <span>Home Screen પર મૂકો</span>
+          </button>
+          <button type="button" onclick="closeTopMenu(); shareCatalogLink();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
+            <i class="fa-brands fa-whatsapp w-4"></i>
+            <span>Catalog લિંક શેર કરો</span>
+          </button>
+        `;
+        return;
       }
-      alert("ખોટો PIN!");
-      return false;
+
+      menu.innerHTML = `
+        <button type="button" onclick="closeTopMenu(); menuActionChangeName();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+          <i class="fa-solid fa-pen-to-square text-amber-600 w-4"></i>
+          <span>દુકાનનું નામ બદલો</span>
+        </button>
+        <button type="button" onclick="closeTopMenu(); document.getElementById('shopLogoInput').click();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+          <i class="fa-solid fa-icons text-indigo-600 w-4"></i>
+          <span>લોગો બદલો</span>
+        </button>
+        <button type="button" onclick="closeTopMenu(); document.getElementById('shopBannerInput').click();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+          <i class="fa-solid fa-image text-pink-600 w-4"></i>
+          <span>હેડર બેનર ફોટો બદલો</span>
+        </button>
+        <div class="my-1 border-t border-slate-100"></div>
+        <button type="button" onclick="closeTopMenu(); exportShopBackup();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
+          <i class="fa-solid fa-download w-4"></i>
+          <span>બેકઅપ ડાઉનલોડ</span>
+        </button>
+        <button type="button" onclick="closeTopMenu(); document.getElementById('shopRestoreInput').click();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-amber-50 text-amber-700 flex items-center gap-2.5">
+          <i class="fa-solid fa-upload w-4"></i>
+          <span>બેકઅપ રિસ્ટોર</span>
+        </button>
+        <div class="my-1 border-t border-slate-100"></div>
+        <button type="button" onclick="closeTopMenu(); lockAdminMode();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-red-50 text-red-600 flex items-center gap-2.5">
+          <i class="fa-solid fa-lock w-4"></i>
+          <span>એડમિન લૉક કરો</span>
+        </button>
+      `;
     }
 
-    function menuActionLoginOrLogout() {
-      closeTopMenu();
-      toggleAdminMode();
+    function shareCatalogLink() {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      const text = `*${shopInfo.name}* (${shopInfo.location}) — Dress, Kurti, Bedsheet, Towel & Nighty નો નવો કેટલોગ જુઓ:\n${cleanUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
     }
 
     function menuActionChangeName() {
-      closeTopMenu();
-      if (!ensureAdminAccess()) return;
+      if (!isAdmin) return;
       const nextName = prompt("દુકાનનું નામ:", shopInfo.name);
       if (nextName && nextName.trim()) shopInfo.name = nextName.trim();
       const nextPhone = prompt("WhatsApp નંબર:", shopInfo.phone);
@@ -306,22 +338,6 @@
       saveShopState();
       renderHeader();
       applyAppIconState();
-    }
-
-    function triggerLogoUpload() {
-      if (!ensureAdminAccess()) return;
-      document.getElementById("shopLogoInput").click();
-    }
-
-    function menuActionChangeLogo() {
-      closeTopMenu();
-      triggerLogoUpload();
-    }
-
-    function menuActionChangeBanner() {
-      closeTopMenu();
-      if (!ensureAdminAccess()) return;
-      document.getElementById("shopBannerInput").click();
     }
 
     function buildDefaultLogoDataUrl() {
@@ -363,6 +379,7 @@
       try {
         localStorage.setItem("cotton_collection_info_v1", JSON.stringify(shopInfo));
         localStorage.setItem("cotton_collection_items_v1", JSON.stringify(items));
+        localStorage.setItem("cotton_collection_sale_v1", JSON.stringify(saleCampaign));
         localStorage.setItem("cotton_collection_khata_v1", JSON.stringify(khataEntries));
         localStorage.setItem("cotton_collection_pin_v1", adminPin);
       } catch (_) {
@@ -427,7 +444,27 @@
           pendingItemPhotos.push(dataUrl);
           loadedCount += 1;
           if (loadedCount === files.length) {
-            document.getElementById("newItemPhotoLabel").innerText = `${pendingItemPhotos.length} ફોટા તૈયાર ✓`;
+            const lbl = document.getElementById("newItemPhotoLabel");
+            if (lbl) lbl.innerText = `${pendingItemPhotos.length} ફોટા તૈયાર ✓`;
+          }
+        });
+      });
+      ev.target.value = "";
+    }
+
+    function handleSaleItemPhotos(ev) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      pendingSalePhotos = [];
+      let loadedCount = 0;
+
+      files.forEach((file) => {
+        compressImageFile(file, 900, 0.88, function (dataUrl) {
+          pendingSalePhotos.push(dataUrl);
+          loadedCount += 1;
+          if (loadedCount === files.length) {
+            const lbl = document.getElementById("salePhotoLabel");
+            if (lbl) lbl.innerText = `${pendingSalePhotos.length} સેલ ફોટા તૈયાર ✓`;
           }
         });
       });
@@ -435,12 +472,13 @@
     }
 
     function triggerAddPhotoToExistingItem(itemId) {
-      if (!ensureAdminAccess()) return;
+      if (!isAdmin) return;
       activeCardPhotoTargetId = itemId;
       document.getElementById("cardItemPhotoInput").click();
     }
 
     function handleCardPhotoUpload(ev) {
+      if (!isAdmin) return;
       const files = Array.from(ev.target.files || []);
       const targetId = activeCardPhotoTargetId;
       activeCardPhotoTargetId = null;
@@ -464,20 +502,31 @@
       });
     }
 
-    function scrollItemGallery(itemId, dir) {
-      const track = document.getElementById(`gallery-${itemId}`);
+    function scrollGalleryById(elementId, dir) {
+      const track = document.getElementById(elementId);
       if (!track) return;
       track.scrollBy({ left: dir * track.clientWidth, behavior: "smooth" });
     }
 
-    function openPhotoModalByItemId(itemId, startIndex) {
-      const item = items.find((x) => x.id === itemId);
-      if (!item || !item.photos || !item.photos.length) return;
-      modalPhotosList = item.photos;
+    function openPhotoModalFromArray(photosArr, titleText, startIndex) {
+      if (!photosArr || !photosArr.length) return;
+      modalPhotosList = photosArr;
       modalPhotoIndex = Math.max(0, Math.min(startIndex || 0, modalPhotosList.length - 1));
-      modalPhotoTitleText = `${item.category} — ${item.name} (₹${Number(item.price).toLocaleString()})`;
+      modalPhotoTitleText = titleText;
       updatePhotoModalView();
       document.getElementById("photoPreviewModal").classList.remove("hidden");
+    }
+
+    function openPhotoModalByItemId(itemId, startIndex) {
+      const item = items.find((x) => x.id === itemId);
+      if (!item) return;
+      openPhotoModalFromArray(item.photos, `${item.category} — ${item.name} (₹${Number(item.price).toLocaleString()})`, startIndex);
+    }
+
+    function openPhotoModalBySaleId(saleItemId, startIndex) {
+      const sItem = (saleCampaign.items || []).find((x) => x.id === saleItemId);
+      if (!sItem) return;
+      openPhotoModalFromArray(sItem.photos, `SALE OFFER — ${sItem.name} (₹${Number(sItem.offerPrice).toLocaleString()})`, startIndex);
     }
 
     function updatePhotoModalView() {
@@ -528,26 +577,343 @@
         bannerImg.classList.add("hidden");
         overlay.classList.add("hidden");
       }
-
-      document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
-      document.getElementById("menuLoginLabel").innerText = isAdmin ? "એડમિન લૉગઆઉટ" : "એડમિન લૉગિન (PIN)";
     }
 
-    function toggleAdminMode() {
-      if (isAdmin) {
-        isAdmin = false;
-        renderHeader();
-        renderItems();
+    // Admin Controls + Sale Offer Setup Box
+    function renderAdminControlsMount() {
+      const mount = document.getElementById("adminControlsMount");
+      if (!isAdmin) {
+        mount.innerHTML = "";
         return;
       }
-      const pin = prompt("એડમિન PIN દાખલ કરો (ડિફોલ્ટ: 1234):");
-      if (pin === adminPin) {
-        isAdmin = true;
-        renderHeader();
-        renderItems();
-      } else {
-        alert("ખોટો PIN!");
+
+      const computedEnd = addDaysToIso(saleCampaign.startDate, saleCampaign.days);
+
+      mount.innerHTML = `
+        <div class="space-y-3">
+          <!-- 1. Regular Catalog Add Item Box -->
+          <div class="bg-white rounded-2xl p-3.5 shadow border border-rose-200 space-y-3">
+            <div class="flex items-center justify-between gap-1 flex-wrap">
+              <span class="text-xs font-black text-rose-700"><i class="fa-solid fa-sliders mr-1"></i>એડમિન પેનલ (નવી આઈટમ ઉમેરો)</span>
+              <button type="button" onclick="lockAdminMode()" class="bg-slate-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">
+                લૉક કરો
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <select id="newCat" class="p-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                <option value="Kurti">Kurti (કુર્તી)</option>
+                <option value="Dress">Dress (ડ્રેસ)</option>
+                <option value="Bedsheet">Bedsheet (બેડશીટ)</option>
+                <option value="Towel">Towel (ટોવેલ)</option>
+                <option value="Nighty">Nighty (નાઈટી)</option>
+              </select>
+              <input type="text" id="newName" placeholder="ડિઝાઈન / નામ" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+              <input type="text" id="newSize" placeholder="સાઈઝ (દા.ત. L to 4XL)" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+              <input type="number" id="newPrice" placeholder="કિંમત ₹" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+              <input type="number" id="newStock" placeholder="સ્ટોક (નંગ)" value="10" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-dashed border-rose-400 bg-rose-50 text-rose-700 font-bold cursor-pointer">
+                <i class="fa-solid fa-images"></i>
+                <span id="newItemPhotoLabel">ફોટા પસંદ કરો (1+)</span>
+                <input type="file" id="newItemPhotoInput" accept="image/*" multiple class="hidden" onchange="handleNewItemPhotos(event)">
+              </label>
+
+              <button type="button" onclick="addNewItem()" class="col-span-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl py-2.5 shadow">
+                + આઈટમ ઉમેરો
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. SALE OFFER MANAGEMENT BOX (Date, Days, Offer Price & Photos) -->
+          <div class="bg-gradient-to-br from-amber-50 to-rose-50 rounded-2xl p-3.5 shadow border-2 border-amber-400 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-amber-900">
+                <i class="fa-solid fa-tags text-rose-600 mr-1"></i>SALE OFFER બોક્સ સેટિંગ
+              </span>
+              <button type="button" onclick="toggleSaleCampaignActive()" class="px-3 py-1 rounded-full text-[11px] font-black shadow ${
+                saleCampaign.active ? "bg-emerald-600 text-white" : "bg-slate-700 text-white"
+              }">
+                ${saleCampaign.active ? "સેલ ચાલુ છે (ON) ✓" : "સેલ બંધ છે (OFF)"}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="col-span-2">
+                <label class="text-[10px] font-bold text-slate-600">સેલ ઑફરનું નામ (Title)</label>
+                <input type="text" id="saleTitleInput" value="${saleCampaign.title || "Special Dhamaka Sale Offer"}" placeholder="દા.ત. Weekend Dhamaka Sale" class="w-full p-2 rounded-xl border border-amber-300 bg-white font-bold">
+              </div>
+
+              <div>
+                <label class="text-[10px] font-bold text-slate-600">કઈ તારીખથી (Start Date)</label>
+                <input type="date" id="saleStartDateInput" value="${saleCampaign.startDate || todayIsoDate()}" onchange="syncSaleDatePreview()" class="w-full p-2 rounded-xl border border-amber-300 bg-white font-semibold">
+              </div>
+
+              <div>
+                <label class="text-[10px] font-bold text-slate-600">કેટલા દિવસ માટે (Days)</label>
+                <input type="number" id="saleDaysInput" min="1" max="60" value="${saleCampaign.days || 3}" oninput="syncSaleDatePreview()" class="w-full p-2 rounded-xl border border-amber-300 bg-white font-bold">
+              </div>
+
+              <div class="col-span-2 flex items-center justify-between bg-white/80 px-3 py-1.5 rounded-xl border border-amber-200 text-[11px]">
+                <span class="text-slate-600 font-semibold">છેલ્લી તારીખ: <b id="saleEndDatePreview">${formatDisplayDate(computedEnd)}</b></span>
+                <button type="button" onclick="saveSaleSettings()" class="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded-lg font-bold">
+                  તારીખ સેવ કરો
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t border-amber-300/70 pt-2.5 space-y-2">
+              <p class="text-[11px] font-black text-rose-800">+ સેલ ઑફરમાં નવી આઈટમ (ફોટા + ઑફર કિંમત સાથે) ઉમેરો:</p>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <input type="text" id="saleItemName" placeholder="સેલ આઈટમ નામ" class="p-2 rounded-xl border border-amber-300 bg-white">
+                <input type="text" id="saleItemSize" placeholder="સાઈઝ (દા.ત. L, XL)" class="p-2 rounded-xl border border-amber-300 bg-white">
+                <input type="number" id="saleItemOldPrice" placeholder="જૂની કિંમત ₹ (MRP)" class="p-2 rounded-xl border border-amber-300 bg-white">
+                <input type="number" id="saleItemOfferPrice" placeholder="સેલ ઑફર કિંમત ₹" class="p-2 rounded-xl border border-emerald-400 bg-emerald-50 font-bold">
+
+                <label class="col-span-2 flex items-center justify-center gap-1.5 p-2 rounded-xl border border-dashed border-amber-500 bg-white text-amber-900 font-bold cursor-pointer">
+                  <i class="fa-solid fa-camera"></i>
+                  <span id="salePhotoLabel">સેલ આઈટમના ફોટા પસંદ કરો (1+)</span>
+                  <input type="file" id="saleItemPhotoInput" accept="image/*" multiple class="hidden" onchange="handleSaleItemPhotos(event)">
+                </label>
+
+                <button type="button" onclick="addSaleOfferItem()" class="col-span-2 bg-gradient-to-r from-rose-600 to-amber-600 text-white font-black rounded-xl py-2.5 shadow">
+                  🔥 સેલ ઑફરમાં આઈટમ મૂકો
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncSaleDatePreview() {
+      const sInput = document.getElementById("saleStartDateInput");
+      const dInput = document.getElementById("saleDaysInput");
+      const preview = document.getElementById("saleEndDatePreview");
+      if (!sInput || !dInput || !preview) return;
+      const endIso = addDaysToIso(sInput.value, dInput.value);
+      preview.innerText = formatDisplayDate(endIso);
+    }
+
+    function saveSaleSettings() {
+      if (!isAdmin) return;
+      const title = (document.getElementById("saleTitleInput").value || "").trim() || "Special Dhamaka Sale Offer";
+      const startDate = document.getElementById("saleStartDateInput").value || todayIsoDate();
+      const days = Math.max(1, Number(document.getElementById("saleDaysInput").value || 1));
+      const endDate = addDaysToIso(startDate, days);
+
+      saleCampaign.title = title;
+      saleCampaign.startDate = startDate;
+      saleCampaign.days = days;
+      saleCampaign.endDate = endDate;
+      saleCampaign.active = true;
+
+      saveShopState();
+      renderAllAdminAndCustomerViews();
+      alert(`સેલ ઑફર સેટ થઈ ગઈ! (${formatDisplayDate(startDate)} થી ${formatDisplayDate(endDate)} સુધી)`);
+    }
+
+    function toggleSaleCampaignActive() {
+      if (!isAdmin) return;
+      saleCampaign.active = !saleCampaign.active;
+      saveShopState();
+      renderAllAdminAndCustomerViews();
+    }
+
+    function addSaleOfferItem() {
+      if (!isAdmin) return;
+      const name = (document.getElementById("saleItemName").value || "").trim();
+      const size = (document.getElementById("saleItemSize").value || "").trim() || "Free Size";
+      const oldPrice = Number(document.getElementById("saleItemOldPrice").value || 0);
+      const offerPrice = Number(document.getElementById("saleItemOfferPrice").value || 0);
+
+      if (!name || !offerPrice) {
+        alert("કૃપા કરીને સેલ આઈટમનું નામ અને ઑફર કિંમત લખો.");
+        return;
       }
+
+      if (!Array.isArray(saleCampaign.items)) saleCampaign.items = [];
+      saleCampaign.items.unshift({
+        id: Date.now(),
+        name,
+        size,
+        oldPrice: oldPrice > offerPrice ? oldPrice : 0,
+        offerPrice,
+        photos: [...pendingSalePhotos]
+      });
+
+      saleCampaign.active = true;
+      pendingSalePhotos = [];
+      saveShopState();
+      renderAllAdminAndCustomerViews();
+    }
+
+    function deleteSaleOfferItem(saleItemId) {
+      if (!isAdmin) return;
+      if (!confirm("સેલ ઑફરમાંથી આ આઈટમ કાઢવી છે?")) return;
+      saleCampaign.items = (saleCampaign.items || []).filter((x) => x.id !== saleItemId);
+      saveShopState();
+      renderSaleOfferPublicMount();
+    }
+
+    function orderSaleItemOnWhatsApp(sItem) {
+      const phone = String(shopInfo.phone || "9586761061").replace(/\D/g, "");
+      const waPhone = phone.length === 10 ? "91" + phone : phone;
+      const msg =
+        `નમસ્તે *${shopInfo.name}* (${shopInfo.location}),\n` +
+        `મારે *${saleCampaign.title}* (SALE OFFER) ની આ આઈટમ ખરીદવી છે:\n` +
+        `• આઈટમ: *${sItem.name}*\n` +
+        `• સાઈઝ: *${sItem.size}*\n` +
+        `• ઑફર કિંમત: *₹${Number(sItem.offerPrice).toLocaleString()}*` +
+        (sItem.oldPrice ? ` (MRP ₹${Number(sItem.oldPrice).toLocaleString()})` : "");
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function isSaleCurrentlyValid() {
+      if (!saleCampaign || !saleCampaign.active) return false;
+      const today = todayIsoDate();
+      if (saleCampaign.endDate && today > saleCampaign.endDate) return false;
+      return true;
+    }
+
+    function renderSaleOfferPublicMount() {
+      const mount = document.getElementById("saleOfferPublicMount");
+      const valid = isSaleCurrentlyValid();
+      const sItems = Array.isArray(saleCampaign.items) ? saleCampaign.items : [];
+
+      if (!valid || (!sItems.length && !isAdmin)) {
+        mount.innerHTML = "";
+        return;
+      }
+
+      const cardsHtml = sItems.length
+        ? sItems.map((sItem) => {
+            const photoArr = Array.isArray(sItem.photos) ? sItem.photos : [];
+            const hasMultiple = photoArr.length > 1;
+            const payload = JSON.stringify({
+              name: sItem.name,
+              size: sItem.size,
+              offerPrice: sItem.offerPrice,
+              oldPrice: sItem.oldPrice || 0
+            }).replace(/'/g, "&apos;");
+
+            const galleryHtml = photoArr.length ? `
+              <div class="relative bg-slate-100">
+                <div id="sale-gallery-${sItem.id}" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
+                  ${photoArr.map((src, idx) => `
+                    <div onclick="openPhotoModalBySaleId(${sItem.id}, ${idx})" class="w-full shrink-0 snap-center h-52 cursor-pointer relative">
+                      <img src="${src}" alt="${sItem.name} ${idx + 1}" class="w-full h-full object-cover object-center">
+                      <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">
+                        SALE • ${idx + 1}/${photoArr.length}
+                      </span>
+                    </div>
+                  `).join("")}
+                </div>
+                ${hasMultiple ? `
+                  <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                  </button>
+                  <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                  </button>
+                ` : ""}
+              </div>
+            ` : "";
+
+            return `
+              <div class="bg-white rounded-2xl overflow-hidden shadow border border-amber-200">
+                ${galleryHtml}
+                <div class="p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">LIMITED OFFER</span>
+                    <h4 class="font-black text-sm text-slate-900 mt-1">${sItem.name}</h4>
+                    <p class="text-[11px] text-slate-600">સાઈઝ: <b>${sItem.size}</b></p>
+                    <div class="flex items-center gap-2 mt-0.5">
+                      ${sItem.oldPrice ? `<span class="text-xs text-slate-400 line-through font-bold">₹${Number(sItem.oldPrice).toLocaleString()}</span>` : ""}
+                      <span class="text-base font-black text-rose-600">₹${Number(sItem.offerPrice).toLocaleString()}</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end gap-1.5 shrink-0">
+                    <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-gradient-to-r from-rose-600 to-amber-600 text-white text-xs font-black px-3 py-2 rounded-xl shadow">
+                      <i class="fa-brands fa-whatsapp mr-1"></i>Offer Buy
+                    </button>
+                    ${isAdmin ? `
+                      <button type="button" onclick="deleteSaleOfferItem(${sItem.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[11px] font-bold">
+                        <i class="fa-solid fa-trash mr-0.5"></i>કાઢો
+                      </button>
+                    ` : ""}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="text-xs text-amber-100 text-center py-2">હજુ સેલ ઑફરમાં કોઈ આઈટમ ઉમેરી નથી.</p>`;
+
+      mount.innerHTML = `
+        <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-2xl p-3.5 shadow-lg border border-amber-300 space-y-3">
+          <div class="flex items-center justify-between gap-2 text-white">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">
+                🔥 ${saleCampaign.days} દિવસનો ખાસ સેલ
+              </span>
+              <h2 class="text-base font-black mt-1 drop-shadow">${saleCampaign.title}</h2>
+              <p class="text-[11px] text-amber-100 font-semibold">
+                તારીખ: ${formatDisplayDate(saleCampaign.startDate)} થી ${formatDisplayDate(saleCampaign.endDate)} સુધી
+              </p>
+            </div>
+          </div>
+          <div class="space-y-2.5">${cardsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderAdminKhataMount() {
+      const mount = document.getElementById("adminKhataMount");
+      if (!isAdmin) {
+        mount.innerHTML = "";
+        return;
+      }
+
+      let total = 0;
+      khataEntries.forEach((e) => { total += Number(e.amount || 0); });
+
+      const rowsHtml = khataEntries.length
+        ? khataEntries.map((e) => `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <p class="font-bold text-slate-800">${e.customer} <span class="text-[10px] text-slate-400">(${e.date})</span></p>
+                <span class="text-[10px] font-bold ${e.type === "Due" ? "text-red-600" : "text-emerald-700"}">${e.type === "Due" ? "ઉધાર બાકી" : "જમા / રોકડ"}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-black text-slate-900">₹${Number(e.amount).toLocaleString()}</span>
+                <button type="button" onclick="deleteKhataEntry(${e.id})" class="text-red-600 text-[11px] px-1.5 py-0.5 rounded bg-red-50 font-bold">✕</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p class="text-slate-400 text-center py-2 italic">હજુ કોઈ હિસાબ નોંધાયો નથી.</p>`;
+
+      mount.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 shadow border border-rose-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-slate-800"><i class="fa-solid fa-book-open text-rose-600 mr-1"></i>વેચાણ &amp; ઉધાર ખાતું (Admin)</h2>
+            <span class="text-xs font-black bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">કુલ નોંધ: ₹${total.toLocaleString()}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <input type="text" id="khataCustomer" placeholder="ગ્રાહક નામ" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+            <input type="number" id="khataAmount" placeholder="રકમ ₹" class="p-2 rounded-xl border border-slate-300 bg-slate-50">
+            <select id="khataType" class="p-2 rounded-xl border border-slate-300 bg-slate-50 font-bold">
+              <option value="Paid">રોકડ / UPI</option>
+              <option value="Due">ઉધાર (બાકી)</option>
+            </select>
+          </div>
+          <button type="button" onclick="addKhataEntry()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">
+            હિસાબ નોંધો
+          </button>
+
+          <div class="space-y-1.5 max-h-52 overflow-y-auto text-xs">${rowsHtml}</div>
+        </div>
+      `;
     }
 
     function renderTabs() {
@@ -587,7 +953,8 @@
         photos: [...pendingItemPhotos]
       });
       pendingItemPhotos = [];
-      document.getElementById("newItemPhotoLabel").innerText = "ફોટા પસંદ કરો (1+)";
+      const lbl = document.getElementById("newItemPhotoLabel");
+      if (lbl) lbl.innerText = "ફોટા પસંદ કરો (1+)";
       document.getElementById("newName").value = "";
       document.getElementById("newPrice").value = "";
       saveShopState();
@@ -665,10 +1032,10 @@
             </div>
 
             ${hasMultiple ? `
-              <button type="button" onclick="scrollItemGallery(${item.id}, -1)" aria-label="Scroll left" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
+              <button type="button" onclick="scrollGalleryById('gallery-${item.id}', -1)" aria-label="Scroll left" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
               </button>
-              <button type="button" onclick="scrollItemGallery(${item.id}, 1)" aria-label="Scroll right" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
+              <button type="button" onclick="scrollGalleryById('gallery-${item.id}', 1)" aria-label="Scroll right" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
               </button>
             ` : ""}
@@ -687,9 +1054,11 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${item.category}</span>
-                <button type="button" onclick="triggerAddPhotoToExistingItem(${item.id})" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  <i class="fa-solid fa-camera mr-0.5"></i>+ ફોટો ઉમેરો
-                </button>
+                ${isAdmin ? `
+                  <button type="button" onclick="triggerAddPhotoToExistingItem(${item.id})" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <i class="fa-solid fa-camera mr-0.5"></i>+ ફોટો ઉમેરો
+                  </button>
+                ` : ""}
               </div>
               <h3 class="font-black text-sm text-slate-900 mt-1">${item.name}</h3>
               <p class="text-xs text-slate-600">સાઈઝ: <b>${item.size}</b> • સ્ટોક: <b>${item.stock}</b></p>
@@ -714,6 +1083,7 @@
     }
 
     function addKhataEntry() {
+      if (!isAdmin) return;
       const customer = document.getElementById("khataCustomer").value.trim() || "ગ્રાહક";
       const amount = Number(document.getElementById("khataAmount").value || 0);
       const type = document.getElementById("khataType").value;
@@ -728,39 +1098,21 @@
         type,
         date: new Date().toLocaleDateString("gu-IN")
       });
-      document.getElementById("khataCustomer").value = "";
-      document.getElementById("khataAmount").value = "";
       saveShopState();
-      renderKhata();
+      renderAdminKhataMount();
     }
 
-    function renderKhata() {
-      const list = document.getElementById("khataList");
-      list.innerHTML = "";
-      let total = 0;
-
-      khataEntries.forEach((e) => {
-        total += Number(e.amount || 0);
-        const row = document.createElement("div");
-        row.className = "flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200";
-        row.innerHTML = `
-          <div>
-            <p class="font-bold text-slate-800">${e.customer} <span class="text-[10px] text-slate-400">(${e.date})</span></p>
-            <span class="text-[10px] font-bold ${e.type === "Due" ? "text-red-600" : "text-emerald-700"}">${e.type === "Due" ? "ઉધાર બાકી" : "જમા / રોકડ"}</span>
-          </div>
-          <span class="font-black text-slate-900">₹${Number(e.amount).toLocaleString()}</span>
-        `;
-        list.appendChild(row);
-      });
-
-      document.getElementById("todaySalesBadge").innerText = `કુલ નોંધ: ₹${total.toLocaleString()}`;
-      if (!khataEntries.length) {
-        list.innerHTML = `<p class="text-slate-400 text-center py-2 italic">હજુ કોઈ હિસાબ નોંધાયો નથી.</p>`;
-      }
+    function deleteKhataEntry(id) {
+      if (!isAdmin) return;
+      if (!confirm("આ હિસાબ એન્ટ્રી કાઢવી છે?")) return;
+      khataEntries = khataEntries.filter((x) => x.id !== id);
+      saveShopState();
+      renderAdminKhataMount();
     }
 
     function exportShopBackup() {
-      const data = { shopInfo, items, khataEntries, exportedAt: new Date().toISOString() };
+      if (!isAdmin) return;
+      const data = { shopInfo, items, saleCampaign, khataEntries, exportedAt: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -771,6 +1123,7 @@
     }
 
     async function importShopBackup(ev) {
+      if (!isAdmin) return;
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
       try {
@@ -782,11 +1135,10 @@
             photos: Array.isArray(it.photos) ? it.photos : (it.photo ? [it.photo] : [])
           }));
         }
+        if (parsed.saleCampaign) saleCampaign = parsed.saleCampaign;
         if (Array.isArray(parsed.khataEntries)) khataEntries = parsed.khataEntries;
         saveShopState();
-        renderHeader();
-        renderItems();
-        renderKhata();
+        renderAllAdminAndCustomerViews();
         applyAppIconState();
         alert("બેકઅપ રિસ્ટોર થઈ ગયો!");
       } catch (_) {
@@ -795,11 +1147,24 @@
       ev.target.value = "";
     }
 
-    renderHeader();
-    renderTabs();
-    renderItems();
-    renderKhata();
+    function renderAllAdminAndCustomerViews() {
+      renderHeader();
+      renderTopMenu();
+      renderAdminControlsMount();
+      renderSaleOfferPublicMount();
+      renderTabs();
+      renderItems();
+      renderAdminKhataMount();
+    }
+
+    // Initial render in strict Customer mode
+    renderAllAdminAndCustomerViews();
     applyAppIconState();
+
+    // Only prompt for Admin PIN if opened via secret ?admin=1 link
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      setTimeout(() => promptAdminUnlock(), 250);
+    }
   </script>
 </body>
 </html>
