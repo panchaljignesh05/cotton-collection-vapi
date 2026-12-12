@@ -89,10 +89,10 @@
       </button>
     </div>
 
-    <!-- એડમિન કંટ્રોલ બાર (ફક્ત Admin લૉગિન પછી જ અંદર HTML બનશે) -->
+    <!-- એડમિન કંટ્રોલ બાર -->
     <div id="adminControlsMount"></div>
 
-    <!-- 🔥 SALE OFFER બોક્સ (જ્યારે સેલ ચાલુ હોય ત્યારે બધા ગ્રાહકોને દેખાશે) -->
+    <!-- 🔥 SALE OFFER બોક્સ -->
     <div id="saleOfferPublicMount"></div>
 
     <!-- ૫ કેટેગરી ટેબ્સ -->
@@ -104,7 +104,7 @@
     <!-- આઈટમ્સ લિસ્ટ -->
     <div id="itemsList" class="space-y-3"></div>
 
-    <!-- વેચાણ અને ઉધાર ખાતું (ફક્ત Admin લૉગિન પછી જ અંદર HTML બનશે) -->
+    <!-- વેચાણ અને ઉધાર ખાતું -->
     <div id="adminKhataMount"></div>
 
   </main>
@@ -162,6 +162,30 @@
     let modalPhotoIndex = 0;
     let modalPhotoTitleText = "";
 
+    function todayIsoDate() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysToIso(isoStr, daysCount) {
+      const base = isoStr ? new Date(isoStr + "T00:00:00") : new Date();
+      base.setDate(base.getDate() + Math.max(0, Number(daysCount || 1) - 1));
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, "0");
+      const day = String(base.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return "";
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
     let savedShopInfo = JSON.parse(localStorage.getItem("cotton_collection_info_v1") || "null");
     let shopInfo = savedShopInfo || {
       name: "Cotton collection",
@@ -191,31 +215,6 @@
       ...it,
       photos: Array.isArray(it.photos) ? it.photos : (it.photo ? [it.photo] : [])
     }));
-
-    // Sale Offer State (Title, Start Date, Days, End Date, Active Flag, Sale Items)
-    function todayIsoDate() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function addDaysToIso(isoStr, daysCount) {
-      const base = isoStr ? new Date(isoStr + "T00:00:00") : new Date();
-      base.setDate(base.getDate() + Math.max(0, Number(daysCount || 1) - 1));
-      const y = base.getFullYear();
-      const m = String(base.getMonth() + 1).padStart(2, "0");
-      const day = String(base.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function formatDisplayDate(isoStr) {
-      if (!isoStr) return "";
-      const parts = isoStr.split("-");
-      if (parts.length !== 3) return isoStr;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
 
     let saleCampaign = JSON.parse(localStorage.getItem("cotton_collection_sale_v1") || "null") || {
       active: false,
@@ -434,6 +433,7 @@
     }
 
     function handleNewItemPhotos(ev) {
+      if (!isAdmin) return;
       const files = Array.from(ev.target.files || []);
       if (!files.length) return;
       pendingItemPhotos = [];
@@ -453,6 +453,7 @@
     }
 
     function handleSaleItemPhotos(ev) {
+      if (!isAdmin) return;
       const files = Array.from(ev.target.files || []);
       if (!files.length) return;
       pendingSalePhotos = [];
@@ -579,7 +580,6 @@
       }
     }
 
-    // Admin Controls + Sale Offer Setup Box
     function renderAdminControlsMount() {
       const mount = document.getElementById("adminControlsMount");
       if (!isAdmin) {
@@ -591,7 +591,6 @@
 
       mount.innerHTML = `
         <div class="space-y-3">
-          <!-- 1. Regular Catalog Add Item Box -->
           <div class="bg-white rounded-2xl p-3.5 shadow border border-rose-200 space-y-3">
             <div class="flex items-center justify-between gap-1 flex-wrap">
               <span class="text-xs font-black text-rose-700"><i class="fa-solid fa-sliders mr-1"></i>એડમિન પેનલ (નવી આઈટમ ઉમેરો)</span>
@@ -625,7 +624,6 @@
             </div>
           </div>
 
-          <!-- 2. SALE OFFER MANAGEMENT BOX (Date, Days, Offer Price & Photos) -->
           <div class="bg-gradient-to-br from-amber-50 to-rose-50 rounded-2xl p-3.5 shadow border-2 border-amber-400 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-black text-amber-900">
@@ -961,6 +959,23 @@
       renderItems();
     }
 
+    // Strict Admin-only price editor
+    function editItemPrice(id) {
+      if (!isAdmin) return;
+      const item = items.find((x) => x.id === id);
+      if (!item) return;
+      const input = prompt(`"${item.name}" ની નવી કિંમત ₹ દાખલ કરો:`, String(item.price));
+      if (input === null) return;
+      const nextPrice = Number(String(input).replace(/[^\d.]/g, ""));
+      if (!nextPrice || nextPrice <= 0) {
+        alert("કૃપા કરીને સાચી કિંમત દાખલ કરો.");
+        return;
+      }
+      item.price = nextPrice;
+      saveShopState();
+      renderItems();
+    }
+
     function adjustStock(id, delta) {
       if (!isAdmin) return;
       const item = items.find((x) => x.id === id);
@@ -1046,6 +1061,10 @@
           </div>
         ` : "";
 
+        const adminPriceBtnHtml = isAdmin
+          ? `<button type="button" onclick="editItemPrice(${item.id})" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><i class="fa-solid fa-pen mr-0.5"></i>ભાવ બદલો</button>`
+          : "";
+
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl overflow-hidden shadow-sm border border-rose-100";
         card.innerHTML = `
@@ -1062,7 +1081,10 @@
               </div>
               <h3 class="font-black text-sm text-slate-900 mt-1">${item.name}</h3>
               <p class="text-xs text-slate-600">સાઈઝ: <b>${item.size}</b> • સ્ટોક: <b>${item.stock}</b></p>
-              <p class="text-sm font-black text-emerald-700 mt-0.5">₹${Number(item.price).toLocaleString()}</p>
+              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                <span class="text-sm font-black text-emerald-700">₹${Number(item.price).toLocaleString()}</span>
+                ${adminPriceBtnHtml}
+              </div>
             </div>
             <div class="flex flex-col items-end gap-1.5 shrink-0">
               <button type="button" onclick='orderOnWhatsApp(${safePayload})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">
@@ -1157,11 +1179,9 @@
       renderAdminKhataMount();
     }
 
-    // Initial render in strict Customer mode
     renderAllAdminAndCustomerViews();
     applyAppIconState();
 
-    // Only prompt for Admin PIN if opened via secret ?admin=1 link
     if (new URLSearchParams(window.location.search).get("admin") === "1") {
       setTimeout(() => promptAdminUnlock(), 250);
     }
