@@ -1,0 +1,9 @@
+{
+  "name": "Cotton collection",
+  "short_name": "Cotton collection",
+  "start_url": "/cotton-collection-vapi/",
+  "scope": "/cotton-collection-vapi/",
+  "display": "standalone",
+  "background_color": "#fff1f2",
+  "theme_color": "#e11d48"
+}
