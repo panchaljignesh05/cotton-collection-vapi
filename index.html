@@ -52,7 +52,7 @@
             <span id="shopSinceBadge" class="text-[10px] bg-black/40 px-2 py-0.5 rounded-full font-bold border border-white/25">Since 2018</span>
           </div>
           <p id="shopSubText" class="text-xs text-rose-100 font-semibold mt-0.5 drop-shadow">
-            Ladies Garments &amp; Fashion Wear • Pan India Delivery Available
+            Ladies Garments &amp; Fashion Wear • All India Delivery Available
           </p>
           <p id="shopMetaText" class="text-[11px] text-amber-100 font-semibold mt-0.5 drop-shadow">
             <i class="fa-solid fa-location-dot mr-1"></i>Vapi • <i class="fa-brands fa-whatsapp mr-0.5"></i>9586761061 • @cottoncollection2018
@@ -197,10 +197,9 @@
         <button type="button" onclick="closeInstallStepsModal()" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-bold">બંધ ✕</button>
       </div>
       <ol class="text-xs space-y-2 list-decimal pl-4 text-slate-700">
-        <li>આ લિંક <b>Google Chrome</b> માં ખોલેલી રાખો.</li>
-        <li>ઉપર જમણે <b>⋮ (ત્રણ ટપકાં)</b> મેનુ પર ટેપ કરો.</li>
-        <li><b>Install app</b> અથવા <b>Add to Home screen</b> પસંદ કરીને <b>Install</b> દબાવો.</li>
-        <li>હવે Home screen પર <b>Cotton collection</b> ના લોગો સાથે એપ બનશે—તેના પર ટેપ કરતાં Chrome બાર વગર સીધી એપ ખુલશે.</li>
+        <li>આ લિંક બ્રાઉઝરમાં ખોલેલી રાખો.</li>
+        <li>મેનુમાંથી <b>Install app</b> અથવા <b>Add to Home screen</b> પસંદ કરીને <b>Install</b> દબાવો.</li>
+        <li>હવે Home screen પર <b>Cotton collection</b> ના લોગો સાથે એપ બનશે.</li>
       </ol>
     </div>
   </div>
@@ -239,16 +238,22 @@
     let modalPhotoIndex = 0;
     let modalPhotoTitleText = "";
 
-    let shopInfo = JSON.parse(localStorage.getItem("cotton_collection_info_v1") || "null") || {
+    let savedShopInfo = JSON.parse(localStorage.getItem("cotton_collection_info_v1") || "null");
+    let shopInfo = savedShopInfo || {
       name: "Cotton collection",
       since: "Since 2018",
-      tagline: "Ladies Garments & Fashion Wear • Pan India Delivery Available",
+      tagline: "Ladies Garments & Fashion Wear • All India Delivery Available",
       insta: "cottoncollection2018",
       phone: "9586761061",
       location: "Vapi",
       logoPhoto: "",
       bannerPhoto: ""
     };
+
+    if (typeof shopInfo.tagline === "string" && shopInfo.tagline.includes("Pan India Delivery Available")) {
+      shopInfo.tagline = shopInfo.tagline.replace("Pan India Delivery Available", "All India Delivery Available");
+      localStorage.setItem("cotton_collection_info_v1", JSON.stringify(shopInfo));
+    }
 
     let rawItems = JSON.parse(localStorage.getItem("cotton_collection_items_v1") || "null") || [
       { id: 1, category: "Kurti", name: "Pure Cotton Plazo Set", size: "L to 4XL", price: 650, stock: 12, photos: [] },
@@ -503,7 +508,7 @@
       document.title = `${shopInfo.name} — Ladies Garments & Fashion Wear`;
       document.getElementById("shopTitleText").innerText = shopInfo.name;
       document.getElementById("shopSinceBadge").innerText = shopInfo.since || "Since 2018";
-      document.getElementById("shopSubText").innerText = shopInfo.tagline || "Ladies Garments & Fashion Wear • Pan India Delivery Available";
+      document.getElementById("shopSubText").innerText = shopInfo.tagline || "Ladies Garments & Fashion Wear • All India Delivery Available";
       document.getElementById("shopMetaText").innerHTML =
         `<i class="fa-solid fa-location-dot mr-1"></i>${shopInfo.location} • <i class="fa-brands fa-whatsapp mr-0.5"></i>${shopInfo.phone} • @${shopInfo.insta || "cottoncollection2018"}`;
 
