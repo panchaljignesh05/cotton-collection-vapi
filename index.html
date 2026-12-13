@@ -23,6 +23,12 @@
     body { font-family: system-ui, -apple-system, sans-serif; margin: 0; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .brand-title-gradient {
+      background: linear-gradient(180deg, #ffffff 15%, #fef3c7 65%, #fcd34d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.85));
+    }
   </style>
 </head>
 <body class="bg-rose-50 text-slate-900 pb-24 transition-colors duration-200">
@@ -33,7 +39,7 @@
   <input type="file" id="cardItemPhotoInput" accept="image/*" multiple class="hidden" onchange="handleCardPhotoUpload(event)">
   <input type="file" id="shopRestoreInput" accept=".json,application/json" class="hidden" onchange="importShopBackup(event)">
 
-  <!-- હેડર બોક્સ (વચ્ચેનો ફોટો ચોખ્ખો દેખાય તેવો Layout) -->
+  <!-- હેડર બોક્સ -->
   <header id="mainHeaderBox" class="relative overflow-visible bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 text-white px-3.5 py-3 shadow-lg min-h-[172px] flex flex-col justify-between">
     <!-- બેકગ્રાઉન્ડ ફોટો અને ઉપર-નીચે હળવો શેડો -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -44,23 +50,24 @@
     <!-- ઉપરની લાઈન: ડાબી બાજુ CC Logo + Cotton collection + Since 2018 | જમણી બાજુ ⋮ મેનુ -->
     <div class="relative z-20 w-full max-w-md mx-auto flex items-start justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div onclick="handleLogoClick()" class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur border border-white/35 flex items-center justify-center overflow-hidden shrink-0 shadow">
+        <!-- Royal Rose-Gold CC Logo Box -->
+        <div onclick="handleLogoClick()" class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 border border-amber-200/75 flex items-center justify-center overflow-hidden shrink-0 shadow-md ring-1 ring-black/25">
           <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-cover">
-          <span id="headerLogoFallback" class="font-black text-sm tracking-tight text-white">CC</span>
+          <span id="headerLogoFallback" class="font-black text-sm tracking-tight text-white drop-shadow">CC</span>
         </div>
 
         <div class="min-w-0 flex flex-col items-start">
-          <h1 id="shopTitleText" class="text-base font-black tracking-wide leading-tight drop-shadow truncate">Cotton collection</h1>
-          <span id="shopSinceBadge" onclick="handleSecretBadgeTap()" class="mt-0.5 text-[10px] bg-black/45 px-2 py-0.5 rounded-full font-bold border border-white/25 select-none cursor-pointer">Since 2018</span>
+          <h1 id="shopTitleText" class="text-[17px] font-black tracking-wide leading-tight brand-title-gradient truncate">Cotton collection</h1>
+          <span id="shopSinceBadge" onclick="handleSecretBadgeTap()" class="mt-0.5 text-[10px] bg-black/50 text-amber-200 px-2 py-0.5 rounded-full font-bold border border-amber-300/45 select-none cursor-pointer">Since 2018</span>
         </div>
       </div>
 
       <!-- Right Side Top Corner Three-Dot Menu Box -->
       <div class="relative shrink-0 self-start">
-        <button type="button" onclick="toggleTopMenu(event)" aria-label="More options" class="w-8 h-8 rounded-xl bg-black/35 hover:bg-black/55 text-white flex items-center justify-center border border-white/30 shadow">
+        <button type="button" onclick="toggleTopMenu(event)" aria-label="More options" class="w-8 h-8 rounded-xl bg-black/40 hover:bg-black/60 text-amber-200 flex items-center justify-center border border-amber-200/35 shadow">
           <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
         </button>
-        <div id="topThreeDotMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 top-9 w-56 bg-white text-slate-800 rounded-2xl shadow-2xl border border-rose-100 py-1.5 z-40 text-xs"></div>
+        <div id="topThreeDotMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 top-9 w-60 bg-white text-slate-800 rounded-2xl shadow-2xl border border-rose-100 py-1.5 z-40 text-xs"></div>
       </div>
     </div>
 
@@ -111,6 +118,31 @@
     <!-- વેચાણ અને ઉધાર ખાતું -->
     <div id="adminKhataMount"></div>
   </main>
+
+  <!-- Shop Contact & Info Modal -->
+  <div id="shopContactModal" onclick="closeShopContactModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="max-w-sm w-full bg-white rounded-2xl p-4 shadow-2xl space-y-3 text-slate-800 border border-rose-100">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 id="contactModalShopName" class="text-sm font-black text-rose-700">Cotton collection</h3>
+        <button type="button" onclick="closeShopContactModal()" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-bold">બંધ ✕</button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-700">
+        <p><i class="fa-solid fa-store text-rose-600 w-5"></i><b>સ્થાપના:</b> <span id="contactModalSince">Since 2018</span></p>
+        <p><i class="fa-solid fa-location-dot text-rose-600 w-5"></i><b>સરનામું / શહેર:</b> <span id="contactModalLoc">Vapi, Gujarat</span></p>
+        <p><i class="fa-solid fa-truck-fast text-amber-600 w-5"></i><b>ડિલિવરી:</b> All India Delivery Available</p>
+        <p><i class="fa-brands fa-whatsapp text-emerald-600 w-5"></i><b>WhatsApp / ફોન:</b> <span id="contactModalPhone">9586761061</span></p>
+        <p><i class="fa-brands fa-instagram text-pink-600 w-5"></i><b>Instagram:</b> <span id="contactModalInsta">@cottoncollection2018</span></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+        <a id="contactCallBtn" href="tel:+919586761061" class="bg-slate-800 text-white font-bold py-2 rounded-xl text-center">
+          <i class="fa-solid fa-phone mr-1"></i>Call કરો
+        </a>
+        <button type="button" onclick="closeShopContactModal(); openDirectWhatsAppInquiry();" class="bg-emerald-600 text-white font-bold py-2 rounded-xl text-center">
+          <i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Install Steps Modal -->
   <div id="installStepsModal" onclick="closeInstallStepsModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -283,17 +315,57 @@
       if (menu) menu.classList.add("hidden");
     }
 
+    function openDirectWhatsAppInquiry() {
+      const phone = String(shopInfo.phone || "9586761061").replace(/\D/g, "");
+      const waPhone = phone.length === 10 ? "91" + phone : phone;
+      const msg = `નમસ્તે *${shopInfo.name}* (${shopInfo.location}),\nમારે તમારી દુકાનની આઈટમ્સ / નવા કલેક્શન વિશે માહિતી જોઈએ છે.`;
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function openInstagramPage() {
+      const handle = String(shopInfo.insta || "cottoncollection2018").replace(/^@/, "").trim();
+      window.open(`https://www.instagram.com/${handle}/`, "_blank");
+    }
+
+    function showShopContactModal() {
+      document.getElementById("contactModalShopName").innerText = shopInfo.name || "Cotton collection";
+      document.getElementById("contactModalSince").innerText = shopInfo.since || "Since 2018";
+      document.getElementById("contactModalLoc").innerText = `${shopInfo.location || "Vapi"}, Gujarat`;
+      document.getElementById("contactModalPhone").innerText = shopInfo.phone || "9586761061";
+      document.getElementById("contactModalInsta").innerText = `@${shopInfo.insta || "cottoncollection2018"}`;
+      const cleanPhone = String(shopInfo.phone || "9586761061").replace(/\D/g, "");
+      document.getElementById("contactCallBtn").href = `tel:+91${cleanPhone.slice(-10)}`;
+      document.getElementById("shopContactModal").classList.remove("hidden");
+    }
+
+    function closeShopContactModal() {
+      document.getElementById("shopContactModal").classList.add("hidden");
+    }
+
     function renderTopMenu() {
       const menu = document.getElementById("topThreeDotMenu");
       if (!isAdmin) {
         menu.innerHTML = `
-          <button type="button" onclick="closeTopMenu(); showInstallStepsModal();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+          <button type="button" onclick="closeTopMenu(); openDirectWhatsAppInquiry();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
+            <i class="fa-brands fa-whatsapp w-4"></i>
+            <span>WhatsApp પર પૂછપરછ કરો</span>
+          </button>
+          <button type="button" onclick="closeTopMenu(); showShopContactModal();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
+            <i class="fa-solid fa-location-dot text-rose-600 w-4"></i>
+            <span>દુકાનનો સંપર્ક &amp; સરનામું</span>
+          </button>
+          <button type="button" onclick="closeTopMenu(); openInstagramPage();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-pink-50 text-pink-700 flex items-center gap-2.5">
+            <i class="fa-brands fa-instagram w-4"></i>
+            <span>Instagram પેજ જુઓ</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button type="button" onclick="closeTopMenu(); shareCatalogLink();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-amber-50 text-amber-800 flex items-center gap-2.5">
+            <i class="fa-solid fa-share-nodes w-4"></i>
+            <span>Catalog લિંક શેર કરો</span>
+          </button>
+          <button type="button" onclick="closeTopMenu(); showInstallStepsModal();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-slate-50 text-slate-700 flex items-center gap-2.5">
             <i class="fa-solid fa-mobile-screen-button text-rose-600 w-4"></i>
             <span>Home Screen પર મૂકો</span>
-          </button>
-          <button type="button" onclick="closeTopMenu(); shareCatalogLink();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
-            <i class="fa-brands fa-whatsapp w-4"></i>
-            <span>Catalog લિંક શેર કરો</span>
           </button>
         `;
         return;
