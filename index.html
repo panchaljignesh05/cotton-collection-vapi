@@ -47,7 +47,7 @@
       <div id="shopBannerOverlay" class="hidden absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75"></div>
     </div>
 
-    <!-- ઉપરની લાઈન: ડાબી બાજુ CC Logo + Cotton collection + Since 2018 | જમણી બાજુ ⋮ મેનુ -->
+    <!-- ઉપરની લાઈન: ડાબી બાજુ CC Logo + Cotton collection + Since 2018 | જમણી બાજુ સ્થિર ⋮ મેનુ -->
     <div class="relative z-20 w-full max-w-md mx-auto flex items-start justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- Royal Rose-Gold CC Logo Box -->
@@ -62,17 +62,17 @@
         </div>
       </div>
 
-      <!-- Right Side Top Corner Three-Dot Menu Box -->
+      <!-- Right Side Top Corner Compact Three-Dot Menu Box -->
       <div class="relative shrink-0 self-start">
         <button type="button" onclick="toggleTopMenu(event)" aria-label="More options" class="w-8 h-8 rounded-xl bg-black/40 hover:bg-black/60 text-amber-200 flex items-center justify-center border border-amber-200/35 shadow">
           <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
         </button>
-        <div id="topThreeDotMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 top-9 w-60 bg-white text-slate-800 rounded-2xl shadow-2xl border border-rose-100 py-1.5 z-40 text-xs"></div>
+        <div id="topThreeDotMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 top-9 w-44 bg-white text-slate-800 rounded-xl shadow-2xl border border-rose-100 py-1 z-40 text-[11px]"></div>
       </div>
     </div>
 
-    <!-- નીચેની એક જ હરોળ: ડાબી બાજુ સફેદ 3 લાઈન | જમણી બાજુ પીળી લોકેશન-નંબર 2 લાઈન -->
-    <div class="relative z-20 w-full max-w-md mx-auto flex items-end justify-between gap-2 pt-6">
+    <!-- નીચેની એક જ હરોળ: મેનુ ખૂલે ત્યારે છુપાઈ જશે જેથી overlap ન થાય -->
+    <div id="headerBottomDetailsRow" class="relative z-10 w-full max-w-md mx-auto flex items-end justify-between gap-2 pt-6">
       <p id="shopSubText" class="max-w-[52%] text-[10px] leading-snug text-white font-semibold text-left drop-shadow">
         Ladies Garments &amp; Fashion<br>Wear • All India Delivery<br>Available
       </p>
@@ -304,15 +304,25 @@
       document.getElementById("shopLogoInput").click();
     }
 
+    function syncBottomHeaderVisibility() {
+      const menu = document.getElementById("topThreeDotMenu");
+      const bottomRow = document.getElementById("headerBottomDetailsRow");
+      if (!menu || !bottomRow) return;
+      const isMenuOpen = !menu.classList.contains("hidden");
+      bottomRow.classList.toggle("invisible", isMenuOpen);
+    }
+
     function toggleTopMenu(ev) {
       if (ev) ev.stopPropagation();
       renderTopMenu();
       document.getElementById("topThreeDotMenu").classList.toggle("hidden");
+      syncBottomHeaderVisibility();
     }
 
     function closeTopMenu() {
       const menu = document.getElementById("topThreeDotMenu");
       if (menu) menu.classList.add("hidden");
+      syncBottomHeaderVisibility();
     }
 
     function openDirectWhatsAppInquiry() {
@@ -346,57 +356,54 @@
       const menu = document.getElementById("topThreeDotMenu");
       if (!isAdmin) {
         menu.innerHTML = `
-          <button type="button" onclick="closeTopMenu(); openDirectWhatsAppInquiry();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
-            <i class="fa-brands fa-whatsapp w-4"></i>
-            <span>WhatsApp પર પૂછપરછ કરો</span>
+          <button type="button" onclick="closeTopMenu(); openDirectWhatsAppInquiry();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2">
+            <i class="fa-brands fa-whatsapp w-3.5 text-xs"></i>
+            <span>WhatsApp પૂછપરછ</span>
           </button>
-          <button type="button" onclick="closeTopMenu(); showShopContactModal();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-            <i class="fa-solid fa-location-dot text-rose-600 w-4"></i>
-            <span>દુકાનનો સંપર્ક &amp; સરનામું</span>
+          <button type="button" onclick="closeTopMenu(); showShopContactModal();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2">
+            <i class="fa-solid fa-location-dot text-rose-600 w-3.5 text-xs"></i>
+            <span>સંપર્ક &amp; સરનામું</span>
           </button>
-          <button type="button" onclick="closeTopMenu(); openInstagramPage();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-pink-50 text-pink-700 flex items-center gap-2.5">
-            <i class="fa-brands fa-instagram w-4"></i>
-            <span>Instagram પેજ જુઓ</span>
+          <button type="button" onclick="closeTopMenu(); openInstagramPage();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-pink-50 text-pink-700 flex items-center gap-2">
+            <i class="fa-brands fa-instagram w-3.5 text-xs"></i>
+            <span>Instagram પેજ</span>
           </button>
-          <div class="my-1 border-t border-slate-100"></div>
-          <button type="button" onclick="closeTopMenu(); shareCatalogLink();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-amber-50 text-amber-800 flex items-center gap-2.5">
-            <i class="fa-solid fa-share-nodes w-4"></i>
-            <span>Catalog લિંક શેર કરો</span>
+          <button type="button" onclick="closeTopMenu(); shareCatalogLink();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-amber-50 text-amber-800 flex items-center gap-2">
+            <i class="fa-solid fa-share-nodes w-3.5 text-xs"></i>
+            <span>Catalog શેર કરો</span>
           </button>
-          <button type="button" onclick="closeTopMenu(); showInstallStepsModal();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-slate-50 text-slate-700 flex items-center gap-2.5">
-            <i class="fa-solid fa-mobile-screen-button text-rose-600 w-4"></i>
-            <span>Home Screen પર મૂકો</span>
+          <button type="button" onclick="closeTopMenu(); showInstallStepsModal();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-mobile-screen-button text-rose-600 w-3.5 text-xs"></i>
+            <span>Home Screen App</span>
           </button>
         `;
         return;
       }
 
       menu.innerHTML = `
-        <button type="button" onclick="closeTopMenu(); menuActionChangeName();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-          <i class="fa-solid fa-pen-to-square text-amber-600 w-4"></i>
-          <span>દુકાનનું નામ બદલો</span>
+        <button type="button" onclick="closeTopMenu(); menuActionChangeName();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-amber-600 w-3.5 text-xs"></i>
+          <span>નામ બદલો</span>
         </button>
-        <button type="button" onclick="closeTopMenu(); document.getElementById('shopLogoInput').click();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-          <i class="fa-solid fa-icons text-indigo-600 w-4"></i>
+        <button type="button" onclick="closeTopMenu(); document.getElementById('shopLogoInput').click();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2">
+          <i class="fa-solid fa-icons text-indigo-600 w-3.5 text-xs"></i>
           <span>લોગો બદલો</span>
         </button>
-        <button type="button" onclick="closeTopMenu(); document.getElementById('shopBannerInput').click();" class="w-full px-3.5 py-2.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2.5">
-          <i class="fa-solid fa-image text-pink-600 w-4"></i>
-          <span>હેડર બેનર ફોટો બદલો</span>
+        <button type="button" onclick="closeTopMenu(); document.getElementById('shopBannerInput').click();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2">
+          <i class="fa-solid fa-image text-pink-600 w-3.5 text-xs"></i>
+          <span>બેનર ફોટો</span>
         </button>
-        <div class="my-1 border-t border-slate-100"></div>
-        <button type="button" onclick="closeTopMenu(); exportShopBackup();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2.5">
-          <i class="fa-solid fa-download w-4"></i>
+        <button type="button" onclick="closeTopMenu(); exportShopBackup();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2">
+          <i class="fa-solid fa-download w-3.5 text-xs"></i>
           <span>બેકઅપ ડાઉનલોડ</span>
         </button>
-        <button type="button" onclick="closeTopMenu(); document.getElementById('shopRestoreInput').click();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-amber-50 text-amber-700 flex items-center gap-2.5">
-          <i class="fa-solid fa-upload w-4"></i>
+        <button type="button" onclick="closeTopMenu(); document.getElementById('shopRestoreInput').click();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-amber-50 text-amber-700 flex items-center gap-2">
+          <i class="fa-solid fa-upload w-3.5 text-xs"></i>
           <span>બેકઅપ રિસ્ટોર</span>
         </button>
-        <div class="my-1 border-t border-slate-100"></div>
-        <button type="button" onclick="closeTopMenu(); lockAdminMode();" class="w-full px-3.5 py-2 text-left font-bold hover:bg-red-50 text-red-600 flex items-center gap-2.5">
-          <i class="fa-solid fa-lock w-4"></i>
-          <span>એડમિન લૉક કરો</span>
+        <button type="button" onclick="closeTopMenu(); lockAdminMode();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-red-50 text-red-600 flex items-center gap-2">
+          <i class="fa-solid fa-lock w-3.5 text-xs"></i>
+          <span>લૉક કરો</span>
         </button>
       `;
     }
@@ -662,6 +669,7 @@
         bannerImg.classList.add("hidden");
         overlay.classList.add("hidden");
       }
+      syncBottomHeaderVisibility();
     }
 
     function renderAdminControlsMount() {
