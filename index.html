@@ -171,11 +171,21 @@
             </span>
           </div>
           <p id="detailMetaLine" class="text-[11px] text-slate-600 mt-1"></p>
+          <p id="detailRatingSummary" class="text-[11px] font-bold text-slate-700 mt-1"></p>
         </div>
 
         <div id="detailSizeSelectorWrap" class="space-y-1.5">
           <p id="detailSelectSizeLabel" class="text-[11px] font-bold text-slate-700">Select Size:</p>
           <div id="detailSizeChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Customer Live Rating Box -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span id="detailRatePrompt" class="text-[11px] font-extrabold text-slate-800">Rate this item:</span>
+            <span id="detailYourRatingBadge" class="text-[10px] font-bold text-amber-800"></span>
+          </div>
+          <div id="detailStarButtons" class="flex items-center gap-1.5"></div>
         </div>
 
         <div id="detailAdminActions" class="pt-1"></div>
@@ -267,6 +277,7 @@
   <script>
     const FIREBASE_DB_URL = "https://cotton-collection-vapi-default-rtdb.asia-southeast1.firebasedatabase.app";
     const FIREBASE_PUBLIC_PATH = "/publicCatalog.json";
+    const FIREBASE_RATINGS_PATH = "/ratings.json";
 
     const I18N = {
       en: {
@@ -293,6 +304,12 @@
         stockWord: "Stock",
         pcsWord: "pcs",
         selectSize: "Select Size:",
+        rateItemPrompt: "Rate this item:",
+        yourRatingPrefix: "Your rating:",
+        noRatingsYet: "No ratings yet • Tap stars to rate",
+        ratingsCountWord: "ratings",
+        rateBadgeText: "Rate",
+        ratingSavedAlert: "Thank you! Your live rating has been saved.",
         orderNow: "Order Now",
         orderOnWa: "Order on WhatsApp",
         noPhoto: "Photo not available",
@@ -409,6 +426,12 @@
         stockWord: "Stock",
         pcsWord: "पीस",
         selectSize: "Size चुनें:",
+        rateItemPrompt: "इस आइटम को रेटिंग दें:",
+        yourRatingPrefix: "आपकी रेटिंग:",
+        noRatingsYet: "अभी कोई रेटिंग नहीं • स्टार दबाकर रेट करें",
+        ratingsCountWord: "रेटिंग",
+        rateBadgeText: "Rate",
+        ratingSavedAlert: "धन्यवाद! आपकी लाइव रेटिंग सेव हो गई है।",
         orderNow: "Order Now",
         orderOnWa: "WhatsApp पर ऑर्डर करें",
         noPhoto: "फोटो उपलब्ध नहीं है",
@@ -525,6 +548,12 @@
         stockWord: "Stock",
         pcsWord: "નંગ",
         selectSize: "સાઈઝ પસંદ કરો:",
+        rateItemPrompt: "આ આઈટમને રેટિંગ આપો:",
+        yourRatingPrefix: "તમારું રેટિંગ:",
+        noRatingsYet: "હજુ કોઈ રેટિંગ નથી • સ્ટાર દબાવીને રેટ કરો",
+        ratingsCountWord: "રેટિંગ",
+        rateBadgeText: "Rate",
+        ratingSavedAlert: "આભાર! તમારું લાઈવ રેટિંગ સેવ થઈ ગયું છે.",
         orderNow: "Order Now",
         orderOnWa: "WhatsApp પર ઓર્ડર કરો",
         noPhoto: "ફોટો ઉપલબ્ધ નથી",
@@ -656,6 +685,102 @@
     let modalPhotoTitleText = "";
     let activeDetailItemId = null;
     let selectedDetailSize = "";
+
+    let voterId = localStorage.getItem("cotton_collection_voter_v1");
+    if (!voterId) {
+      voterId = "v_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem("cotton_collection_voter_v1", voterId);
+    }
+
+    let liveRatingsMap = JSON.parse(localStorage.getItem("cotton_collection_ratings_v1") || "{}");
+
+    function getItemRatingStats(itemId) {
+      const entry = liveRatingsMap && liveRatingsMap[String(itemId)];
+      if (!entry || typeof entry !== "object") {
+        return { avg: null, count: 0, userStars: 0 };
+      }
+      const values = Object.values(entry).map((n) => Number(n || 0)).filter((n) => n >= 1 && n <= 5);
+      const count = values.length;
+      const avg = count > 0 ? (values.reduce((sum, n) => sum + n, 0) / count) : null;
+      const userStars = Number(entry[voterId] || 0);
+      return { avg, count, userStars };
+    }
+
+    async function pullLiveRatingsFromFirebase() {
+      if (!FIREBASE_DB_URL) return;
+      try {
+        const res = await fetch(FIREBASE_DB_URL + FIREBASE_RATINGS_PATH + "?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          liveRatingsMap = data;
+          localStorage.setItem("cotton_collection_ratings_v1", JSON.stringify(liveRatingsMap));
+          renderItems();
+          if (activeDetailItemId !== null) {
+            renderDetailRatingUi(activeDetailItemId);
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function submitLiveRating(itemId, starsValue) {
+      const stars = Math.max(1, Math.min(5, Number(starsValue || 0)));
+      if (!stars) return;
+      const key = String(itemId);
+      if (!liveRatingsMap[key] || typeof liveRatingsMap[key] !== "object") {
+        liveRatingsMap[key] = {};
+      }
+      liveRatingsMap[key][voterId] = stars;
+      localStorage.setItem("cotton_collection_ratings_v1", JSON.stringify(liveRatingsMap));
+
+      renderItems();
+      renderDetailRatingUi(itemId);
+
+      if (FIREBASE_DB_URL) {
+        try {
+          await fetch(`${FIREBASE_DB_URL}/ratings/${encodeURIComponent(key)}/${encodeURIComponent(voterId)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(stars)
+          });
+        } catch (_) {}
+      }
+      alert(t("ratingSavedAlert"));
+    }
+
+    function renderDetailRatingUi(itemId) {
+      const summaryEl = document.getElementById("detailRatingSummary");
+      const promptEl = document.getElementById("detailRatePrompt");
+      const yourBadgeEl = document.getElementById("detailYourRatingBadge");
+      const starsWrap = document.getElementById("detailStarButtons");
+      if (!summaryEl || !promptEl || !yourBadgeEl || !starsWrap) return;
+
+      const stats = getItemRatingStats(itemId);
+      promptEl.innerText = t("rateItemPrompt");
+
+      if (stats.count > 0 && stats.avg !== null) {
+        summaryEl.innerHTML = `<span class="inline-flex items-center gap-0.5 bg-[#23bb75] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">${stats.avg.toFixed(1)} <i class="fa-solid fa-star text-[8px]"></i></span> <span class="text-slate-600 ml-1">(${stats.count} ${t("ratingsCountWord")})</span>`;
+      } else {
+        summaryEl.innerText = t("noRatingsYet");
+      }
+
+      yourBadgeEl.innerText = stats.userStars > 0 ? `${t("yourRatingPrefix")} ${stats.userStars} ★` : "";
+
+      starsWrap.innerHTML = "";
+      for (let s = 1; s <= 5; s++) {
+        const active = s <= stats.userStars;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-black transition-colors ${
+          active
+            ? "bg-amber-400 text-slate-950 border-amber-500"
+            : "bg-white text-slate-400 border-slate-200 hover:border-amber-300 hover:text-amber-500"
+        }`;
+        btn.innerHTML = `<i class="fa-solid fa-star"></i>`;
+        btn.onclick = () => submitLiveRating(itemId, s);
+        starsWrap.appendChild(btn);
+      }
+    }
 
     function getShopInitials(nameStr) {
       const words = String(nameStr || "Cotton collection").trim().split(/\s+/).filter(Boolean);
@@ -1304,6 +1429,8 @@
       document.getElementById("detailMetaLine").innerHTML = `${t("sizeWord")}: <b>${item.size}</b> • ${t("stockWord")}: <b>${item.stock}</b> ${t("pcsWord")}`;
       document.getElementById("detailSelectSizeLabel").innerText = t("selectSize");
       document.getElementById("detailOrderBtnText").innerText = t("orderOnWa");
+
+      renderDetailRatingUi(item.id);
 
       const photoArr = Array.isArray(item.photos) ? item.photos : [];
       const photoArea = document.getElementById("detailPhotoArea");
@@ -2059,7 +2186,7 @@
         return;
       }
 
-      filtered.forEach((item, index) => {
+      filtered.forEach((item) => {
         const safePayload = JSON.stringify({
           category: item.category,
           name: item.name,
@@ -2068,8 +2195,19 @@
         }).replace(/'/g, "&apos;");
 
         const photoArr = Array.isArray(item.photos) ? item.photos : [];
-        const ratingVal = (4.2 + ((index * 2 + item.id) % 7) * 0.1).toFixed(1);
-        const reviewCount = 28 + ((index * 19 + item.id * 7) % 190);
+        const stats = getItemRatingStats(item.id);
+        const ratingBadgeHtml = stats.count > 0 && stats.avg !== null
+          ? `
+            <span class="inline-flex items-center gap-0.5 bg-[#23bb75] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
+              ${stats.avg.toFixed(1)} <i class="fa-solid fa-star text-[8px]"></i>
+            </span>
+            <span class="text-[10px] text-slate-400 font-semibold">(${stats.count})</span>
+          `
+          : `
+            <span class="inline-flex items-center gap-0.5 bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
+              ${t("rateBadgeText")} <i class="fa-solid fa-star text-[8px]"></i>
+            </span>
+          `;
 
         const thumbHtml = photoArr.length
           ? `
@@ -2105,10 +2243,7 @@
               </div>
               <p class="text-[10px] text-slate-500 truncate">${t("sizeWord")}: <b class="text-slate-700">${item.size}</b> • ${t("stockWord")}: ${item.stock}</p>
               <div class="flex items-center gap-1 pt-0.5">
-                <span class="inline-flex items-center gap-0.5 bg-[#23bb75] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
-                  ${ratingVal} <i class="fa-solid fa-star text-[8px]"></i>
-                </span>
-                <span class="text-[10px] text-slate-400 font-semibold">(${reviewCount})</span>
+                ${ratingBadgeHtml}
               </div>
             </div>
           </div>
@@ -2212,6 +2347,7 @@
     renderAllAdminAndCustomerViews();
     applyAppIconState();
     pullPublicCatalogFromFirebase();
+    pullLiveRatingsFromFirebase();
     if (new URLSearchParams(window.location.search).get("admin") === "1") {
       setTimeout(() => promptAdminUnlock(), 250);
     }
