@@ -298,6 +298,7 @@
         noPhoto: "Photo not available",
         reelsTitle: "Video Finds • Instagram Reels",
         reelsSub: "Swipe Left ↔ Right to watch reels",
+        latestReelsBtn: "Latest Reels",
         noReels: "No Reels added yet.",
         saleBadgePrefix: "Day Sale",
         saleDateConnector: "to",
@@ -409,6 +410,7 @@
         noPhoto: "फोटो उपलब्ध नहीं है",
         reelsTitle: "Video Finds • Instagram Reels",
         reelsSub: "Left ↔ Right स्वाइप करके Reels देखें",
+        latestReelsBtn: "Latest Reels",
         noReels: "अभी कोई Reel नहीं जोड़ी गई है।",
         saleBadgePrefix: "दिन की सेल",
         saleDateConnector: "से",
@@ -520,6 +522,7 @@
         noPhoto: "ફોટો ઉપલબ્ધ નથી",
         reelsTitle: "Video Finds • Instagram Reels",
         reelsSub: "Left ↔ Right સ્વાઇપ કરીને રીલ્સ જુઓ",
+        latestReelsBtn: "Latest Reels",
         noReels: "હજુ કોઈ Reel ઉમેરી નથી.",
         saleBadgePrefix: "દિવસનો સેલ",
         saleDateConnector: "થી",
@@ -1481,6 +1484,9 @@
       }
       mount.classList.remove("hidden");
 
+      const instaHandle = String(shopInfo.insta || "cottoncollection2018").replace(/^@/, "").trim();
+      const latestInstaUrl = `https://www.instagram.com/${instaHandle}/`;
+
       const cardsHtml = reelsList.length ? reelsList.map((r) => {
         const orderPayload = JSON.stringify({
           category: "Instagram Reel",
@@ -1531,17 +1537,21 @@
       }).join("") : `<p class="text-xs text-slate-400 py-2">${t("noReels")}</p>`;
 
       mount.innerHTML = `
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-1.5">
-            <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center text-xs shrink-0">
               <i class="fa-brands fa-instagram"></i>
             </span>
-            <div>
-              <h2 class="text-xs font-black text-slate-900 leading-none">${t("reelsTitle")}</h2>
-              <p class="text-[10px] text-slate-500 mt-0.5">${t("reelsSub")}</p>
+            <div class="min-w-0">
+              <h2 class="text-xs font-black text-slate-900 leading-none truncate">${t("reelsTitle")}</h2>
+              <p class="text-[10px] text-slate-500 mt-0.5 truncate">${t("reelsSub")}</p>
             </div>
           </div>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 shrink-0">
+            <a href="${latestInstaUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[10px] font-extrabold flex items-center gap-1">
+              <i class="fa-brands fa-instagram"></i>
+              <span>${t("latestReelsBtn")}</span>
+            </a>
             <button type="button" onclick="scrollGalleryById('reelsSwipeTrack', -1)" class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-[10px] flex items-center justify-center">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
