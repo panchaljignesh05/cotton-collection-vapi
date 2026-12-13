@@ -272,6 +272,9 @@
   </nav>
 
   <script>
+    const FIREBASE_DB_URL = "https://cotton-collection-vapi-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FIREBASE_PUBLIC_PATH = "/publicCatalog.json";
+
     const CATEGORIES = [
       { key: "All", label: "For You", icon: "fa-bag-shopping", bg: "from-pink-500 to-rose-600" },
       { key: "Dress", label: "Dress", icon: "fa-person-dress", bg: "from-rose-500 to-amber-500" },
@@ -387,6 +390,67 @@
     };
 
     let khataEntries = JSON.parse(localStorage.getItem("cotton_collection_khata_v1") || "[]");
+
+    async function pushPublicCatalogToFirebase() {
+      if (!FIREBASE_DB_URL) return;
+      try {
+        const payload = {
+          shopInfo,
+          items: items.map((it) => ({
+            ...it,
+            photos: Array.isArray(it.photos) ? it.photos : []
+          })),
+          reelsList,
+          saleCampaign: {
+            ...saleCampaign,
+            items: Array.isArray(saleCampaign.items) ? saleCampaign.items : []
+          },
+          updatedAt: Date.now()
+        };
+        await fetch(FIREBASE_DB_URL + FIREBASE_PUBLIC_PATH, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+    async function pullPublicCatalogFromFirebase() {
+      if (!FIREBASE_DB_URL) return;
+      try {
+        const res = await fetch(FIREBASE_DB_URL + FIREBASE_PUBLIC_PATH + "?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== "object") return;
+
+        if (data.shopInfo) {
+          shopInfo = { ...shopInfo, ...data.shopInfo };
+          localStorage.setItem("cotton_collection_info_v1", JSON.stringify(shopInfo));
+        }
+        if (Array.isArray(data.items)) {
+          items = data.items.map((it) => ({
+            ...it,
+            photos: Array.isArray(it.photos) ? it.photos : (it.photo ? [it.photo] : [])
+          }));
+          localStorage.setItem("cotton_collection_items_v1", JSON.stringify(items));
+        }
+        if (Array.isArray(data.reelsList)) {
+          reelsList = data.reelsList;
+          localStorage.setItem("cotton_collection_reels_v1", JSON.stringify(reelsList));
+        }
+        if (data.saleCampaign) {
+          saleCampaign = {
+            ...saleCampaign,
+            ...data.saleCampaign,
+            items: Array.isArray(data.saleCampaign.items) ? data.saleCampaign.items : []
+          };
+          localStorage.setItem("cotton_collection_sale_v1", JSON.stringify(saleCampaign));
+        }
+
+        renderAllAdminAndCustomerViews();
+        applyAppIconState();
+      } catch (_) {}
+    }
 
     document.addEventListener("click", () => closeTopMenu());
 
@@ -507,10 +571,38 @@
       document.getElementById("shopContactModal").classList.add("hidden");
     }
 
+    function shareCatalogLink() {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      const text = `*${shopInfo.name}* (${shopInfo.location}) — Dress, Kurti, Bedsheet, Towel & Nighty નો નવો કેટલોગ જુઓ:\n${cleanUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    async function shareAppAction() {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      const shareTitle = `${shopInfo.name} — ${shopInfo.location}`;
+      const shareText = `*${shopInfo.name}* (${shopInfo.location}) App & Catalog — Dress, Kurti, Bedsheet, Towel & Nighty:\n${cleanUrl}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: cleanUrl
+          });
+          return;
+        } catch (_) {}
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
+    }
+
     function renderTopMenu() {
       const menu = document.getElementById("topThreeDotMenu");
       if (!isAdmin) {
         menu.innerHTML = `
+          <button type="button" onclick="closeTopMenu(); shareAppAction();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-amber-50 text-amber-800 flex items-center gap-2">
+            <i class="fa-solid fa-share-from-square w-3.5 text-xs"></i>
+            <span>Share App</span>
+          </button>
           <button type="button" onclick="closeTopMenu(); openDirectWhatsAppInquiry();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2">
             <i class="fa-brands fa-whatsapp w-3.5 text-xs"></i>
             <span>WhatsApp પૂછપરછ</span>
@@ -523,10 +615,6 @@
             <i class="fa-brands fa-instagram w-3.5 text-xs"></i>
             <span>Instagram પેજ</span>
           </button>
-          <button type="button" onclick="closeTopMenu(); shareCatalogLink();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-amber-50 text-amber-800 flex items-center gap-2">
-            <i class="fa-solid fa-share-nodes w-3.5 text-xs"></i>
-            <span>Catalog શેર કરો</span>
-          </button>
           <button type="button" onclick="closeTopMenu(); showInstallStepsModal();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-slate-50 text-slate-700 flex items-center gap-2">
             <i class="fa-solid fa-mobile-screen-button text-rose-600 w-3.5 text-xs"></i>
             <span>Home Screen App</span>
@@ -536,6 +624,10 @@
       }
 
       menu.innerHTML = `
+        <button type="button" onclick="closeTopMenu(); shareAppAction();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-amber-50 text-amber-800 flex items-center gap-2">
+          <i class="fa-solid fa-share-from-square w-3.5 text-xs"></i>
+          <span>Share App</span>
+        </button>
         <button type="button" onclick="closeTopMenu(); menuActionChangeName();" class="w-full px-3 py-1.5 text-left font-bold hover:bg-rose-50 flex items-center gap-2">
           <i class="fa-solid fa-pen-to-square text-amber-600 w-3.5 text-xs"></i>
           <span>નામ બદલો</span>
@@ -563,12 +655,6 @@
       `;
     }
 
-    function shareCatalogLink() {
-      const cleanUrl = window.location.origin + window.location.pathname;
-      const text = `*${shopInfo.name}* (${shopInfo.location}) — Dress, Kurti, Bedsheet, Towel & Nighty નો નવો કેટલોગ જુઓ:\n${cleanUrl}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-    }
-
     function menuActionChangeName() {
       if (!isAdmin) return;
       const nextName = prompt("દુકાનનું નામ:", shopInfo.name);
@@ -577,7 +663,7 @@
       if (nextPhone && nextPhone.trim()) shopInfo.phone = nextPhone.trim();
       const nextLoc = prompt("લોકેશન:", shopInfo.location);
       if (nextLoc && nextLoc.trim()) shopInfo.location = nextLoc.trim();
-      saveShopState();
+      saveShopState(true);
       renderHeader();
       applyAppIconState();
     }
@@ -616,7 +702,7 @@
       document.getElementById("installStepsModal").classList.add("hidden");
     }
 
-    function saveShopState() {
+    function saveShopState(syncToCloud) {
       try {
         localStorage.setItem("cotton_collection_info_v1", JSON.stringify(shopInfo));
         localStorage.setItem("cotton_collection_items_v1", JSON.stringify(items));
@@ -626,6 +712,9 @@
         localStorage.setItem("cotton_collection_pin_v1", adminPin);
       } catch (_) {
         alert("ફોટાની સાઈઝ મોટી હોવાથી સ્ટોરેજ ભરાઈ ગયું છે. કૃપા કરીને બેકઅપ ડાઉનલોડ કરી સાચવો અથવા થોડા ફોટા ઓછા કરો.");
+      }
+      if (syncToCloud && isAdmin) {
+        pushPublicCatalogToFirebase();
       }
     }
 
@@ -655,7 +744,7 @@
       if (!file) return;
       compressImageFile(file, 512, 0.88, function (dataUrl) {
         shopInfo.logoPhoto = dataUrl;
-        saveShopState();
+        saveShopState(true);
         renderHeader();
         applyAppIconState();
       });
@@ -668,7 +757,7 @@
       if (!file) return;
       compressImageFile(file, 1080, 0.86, function (dataUrl) {
         shopInfo.bannerPhoto = dataUrl;
-        saveShopState();
+        saveShopState(true);
         renderHeader();
         applyAppIconState();
       });
@@ -747,7 +836,7 @@
           item.photos.push(dataUrl);
           loadedCount += 1;
           if (loadedCount === files.length) {
-            saveShopState();
+            saveShopState(true);
             renderItems();
             if (activeDetailItemId === targetId) openProductDetailModal(targetId);
           }
@@ -976,7 +1065,7 @@
         coverPhoto: pendingReelCover || ""
       });
       pendingReelCover = "";
-      saveShopState();
+      saveShopState(true);
       renderAllAdminAndCustomerViews();
     }
 
@@ -984,7 +1073,7 @@
       if (!isAdmin) return;
       if (!confirm("આ Reel કાર્ડ કાઢી નાખવું છે?")) return;
       reelsList = reelsList.filter((r) => r.id !== reelId);
-      saveShopState();
+      saveShopState(true);
       renderReelsSection();
     }
 
@@ -1208,7 +1297,7 @@
       saleCampaign.days = days;
       saleCampaign.endDate = endDate;
       saleCampaign.active = true;
-      saveShopState();
+      saveShopState(true);
       renderAllAdminAndCustomerViews();
       alert(`સેલ ઑફર સેટ થઈ ગઈ! (${formatDisplayDate(startDate)} થી ${formatDisplayDate(endDate)} સુધી)`);
     }
@@ -1216,7 +1305,7 @@
     function toggleSaleCampaignActive() {
       if (!isAdmin) return;
       saleCampaign.active = !saleCampaign.active;
-      saveShopState();
+      saveShopState(true);
       renderAllAdminAndCustomerViews();
     }
 
@@ -1241,7 +1330,7 @@
       });
       saleCampaign.active = true;
       pendingSalePhotos = [];
-      saveShopState();
+      saveShopState(true);
       renderAllAdminAndCustomerViews();
     }
 
@@ -1249,7 +1338,7 @@
       if (!isAdmin) return;
       if (!confirm("સેલ ઑફરમાંથી આ આઈટમ કાઢવી છે?")) return;
       saleCampaign.items = (saleCampaign.items || []).filter((x) => x.id !== saleItemId);
-      saveShopState();
+      saveShopState(true);
       renderSaleOfferPublicMount();
     }
 
@@ -1462,7 +1551,7 @@
       if (lbl) lbl.innerText = "ફોટા પસંદ કરો (1+)";
       document.getElementById("newName").value = "";
       document.getElementById("newPrice").value = "";
-      saveShopState();
+      saveShopState(true);
       renderItems();
     }
 
@@ -1478,7 +1567,7 @@
         return;
       }
       item.price = nextPrice;
-      saveShopState();
+      saveShopState(true);
       renderItems();
     }
 
@@ -1487,7 +1576,7 @@
       const item = items.find((x) => x.id === id);
       if (!item) return;
       item.stock = Math.max(0, item.stock + delta);
-      saveShopState();
+      saveShopState(true);
       renderItems();
     }
 
@@ -1495,7 +1584,7 @@
       if (!isAdmin) return;
       if (!confirm("આ આઈટમ કાઢી નાખવી છે?")) return;
       items = items.filter((x) => x.id !== id);
-      saveShopState();
+      saveShopState(true);
       renderItems();
     }
 
@@ -1619,7 +1708,7 @@
         type,
         date: new Date().toLocaleDateString("gu-IN")
       });
-      saveShopState();
+      saveShopState(false);
       renderAdminKhataMount();
     }
 
@@ -1627,7 +1716,7 @@
       if (!isAdmin) return;
       if (!confirm("આ હિસાબ એન્ટ્રી કાઢવી છે?")) return;
       khataEntries = khataEntries.filter((x) => x.id !== id);
-      saveShopState();
+      saveShopState(false);
       renderAdminKhataMount();
     }
 
@@ -1659,10 +1748,10 @@
         if (Array.isArray(parsed.reelsList)) reelsList = parsed.reelsList;
         if (parsed.saleCampaign) saleCampaign = parsed.saleCampaign;
         if (Array.isArray(parsed.khataEntries)) khataEntries = parsed.khataEntries;
-        saveShopState();
+        saveShopState(true);
         renderAllAdminAndCustomerViews();
         applyAppIconState();
-        alert("બેકઅપ રિસ્ટોર થઈ ગયો!");
+        alert("બેકઅપ રિસ્ટોર થઈ ગયો અને Live Sync થઈ ગયું!");
       } catch (_) {
         alert("બેકઅપ ફાઇલ વાંચવામાં ભૂલ આવી.");
       }
@@ -1682,6 +1771,7 @@
 
     renderAllAdminAndCustomerViews();
     applyAppIconState();
+    pullPublicCatalogFromFirebase();
     if (new URLSearchParams(window.location.search).get("admin") === "1") {
       setTimeout(() => promptAdminUnlock(), 250);
     }
