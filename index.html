@@ -31,7 +31,7 @@
     }
   </style>
 </head>
-<body class="bg-rose-50 text-slate-900 pb-24 transition-colors duration-200">
+<body class="bg-slate-100 text-slate-900 pb-24 transition-colors duration-200">
 
   <!-- Hidden file inputs (Admin only) -->
   <input type="file" id="shopLogoInput" accept="image/*" class="hidden" onchange="handleShopLogoUpload(event)">
@@ -83,19 +83,19 @@
     </div>
   </header>
 
-  <main class="max-w-md mx-auto p-4 space-y-4">
+  <main class="max-w-md mx-auto p-3.5 space-y-3.5">
     <!-- Home Screen Install Guide Banner -->
-    <div id="installGuideCard" class="bg-white rounded-2xl p-3 shadow-sm border border-rose-200 flex items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div id="installGuideIconBadge" class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow">
+    <div id="installGuideCard" class="bg-white rounded-2xl p-2.5 shadow-sm border border-rose-200 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div id="installGuideIconBadge" class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0 shadow">
           CC
         </div>
         <div class="min-w-0">
-          <p class="text-xs font-black text-slate-900 truncate">Home Screen પર App તરીકે Install કરો</p>
-          <p class="text-[11px] text-slate-600 truncate">Chrome મેનુ (⋮) → <b>Install app</b> / <b>Add to Home screen</b></p>
+          <p class="text-[11px] font-black text-slate-900 truncate">Home Screen પર App તરીકે Install કરો</p>
+          <p class="text-[10px] text-slate-500 truncate">Chrome મેનુ (⋮) → <b>Install app</b></p>
         </div>
       </div>
-      <button type="button" onclick="showInstallStepsModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">
+      <button type="button" onclick="showInstallStepsModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">
         કેવી રીતે?
       </button>
     </div>
@@ -106,18 +106,64 @@
     <!-- 🔥 SALE OFFER બોક્સ -->
     <div id="saleOfferPublicMount"></div>
 
-    <!-- ૫ કેટેગરી ટેબ્સ -->
-    <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="categoryTabs"></div>
+    <!-- શોધ બોક્સ (Meets / Flipkart style top search bar) -->
+    <div class="relative">
+      <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+      <input type="text" id="searchItemInput" oninput="renderItems()" placeholder="Dress, Kurti, Bedsheet, Towel કે Nighty શોધો..." class="w-full text-xs pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white shadow-sm focus:outline-none focus:border-rose-400">
+    </div>
 
-    <!-- શોધ બોક્સ -->
-    <input type="text" id="searchItemInput" oninput="renderItems()" placeholder="Dress, Kurti, Bedsheet, Towel કે Nighty શોધો..." class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white shadow-sm">
+    <!-- કેટેગરી ટેબ્સ -->
+    <div class="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" id="categoryTabs"></div>
 
-    <!-- આઈટમ્સ લિસ્ટ -->
-    <div id="itemsList" class="space-y-3"></div>
+    <!-- આઈટમ્સ લિસ્ટ (2-Column Flipkart / Meesho Style Grid) -->
+    <div id="itemsList" class="grid grid-cols-2 gap-2.5"></div>
 
     <!-- વેચાણ અને ઉધાર ખાતું -->
     <div id="adminKhataMount"></div>
   </main>
+
+  <!-- Flipkart / Meesho Style Product Detail Modal -->
+  <div id="productDetailModal" onclick="closeProductDetailModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center">
+    <div onclick="event.stopPropagation()" class="max-w-md w-full bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+        <span id="detailCatBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">CATEGORY</span>
+        <button type="button" onclick="closeProductDetailModal()" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-bold text-slate-700">
+          બંધ ✕
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-4 space-y-3">
+        <div id="detailPhotoArea"></div>
+
+        <div>
+          <h3 id="detailName" class="text-base font-black text-slate-900"></h3>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="detailPrice" class="text-lg font-black text-emerald-700"></span>
+            <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+              Free Inquiry • All India Delivery
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1.5">
+            ઉપલબ્ધ સાઈઝ: <b id="detailSize"></b> • સ્ટોક: <b id="detailStock"></b> નંગ
+          </p>
+        </div>
+
+        <div id="detailSizeSelectorWrap" class="space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-700">સાઈઝ પસંદ કરો:</p>
+          <div id="detailSizeChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="detailAdminActions" class="pt-1"></div>
+      </div>
+
+      <div class="p-3 border-t border-slate-100 bg-white">
+        <button type="button" id="detailOrderBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-3 rounded-xl shadow flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span>WhatsApp પર ઓર્ડર કરો</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Shop Contact & Info Modal -->
   <div id="shopContactModal" onclick="closeShopContactModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -181,6 +227,28 @@
     </div>
   </div>
 
+  <!-- Flipkart / Meesho Style Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-4 text-[10px] font-bold">
+      <button type="button" onclick="bottomNavHome()" id="navBtnHome" class="py-2 flex flex-col items-center gap-0.5 text-rose-600">
+        <i class="fa-solid fa-house text-sm"></i>
+        <span>Home</span>
+      </button>
+      <button type="button" onclick="bottomNavOffers()" id="navBtnOffers" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
+        <i class="fa-solid fa-fire text-sm text-amber-600"></i>
+        <span>Offers</span>
+      </button>
+      <button type="button" onclick="bottomNavSearch()" id="navBtnSearch" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
+        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+        <span>Search</span>
+      </button>
+      <button type="button" onclick="openDirectWhatsAppInquiry()" class="py-2 flex flex-col items-center gap-0.5 text-emerald-700">
+        <i class="fa-brands fa-whatsapp text-sm"></i>
+        <span>WhatsApp</span>
+      </button>
+    </div>
+  </nav>
+
   <script>
     const CATEGORIES = ["All", "Dress", "Kurti", "Bedsheet", "Towel", "Nighty"];
     let activeCategory = "All";
@@ -194,6 +262,8 @@
     let modalPhotosList = [];
     let modalPhotoIndex = 0;
     let modalPhotoTitleText = "";
+    let activeDetailItemId = null;
+    let selectedDetailSize = "";
 
     function getShopInitials(nameStr) {
       const words = String(nameStr || "Cotton collection").trim().split(/\s+/).filter(Boolean);
@@ -269,6 +339,44 @@
     let khataEntries = JSON.parse(localStorage.getItem("cotton_collection_khata_v1") || "[]");
 
     document.addEventListener("click", () => closeTopMenu());
+
+    function setActiveBottomNav(key) {
+      const home = document.getElementById("navBtnHome");
+      const offers = document.getElementById("navBtnOffers");
+      const search = document.getElementById("navBtnSearch");
+      [home, offers, search].forEach((b) => {
+        if (!b) return;
+        b.classList.remove("text-rose-600");
+        b.classList.add("text-slate-600");
+      });
+      if (key === "home" && home) { home.classList.remove("text-slate-600"); home.classList.add("text-rose-600"); }
+      if (key === "offers" && offers) { offers.classList.remove("text-slate-600"); offers.classList.add("text-rose-600"); }
+      if (key === "search" && search) { search.classList.remove("text-slate-600"); search.classList.add("text-rose-600"); }
+    }
+
+    function bottomNavHome() {
+      setActiveBottomNav("home");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function bottomNavOffers() {
+      setActiveBottomNav("offers");
+      const mount = document.getElementById("saleOfferPublicMount");
+      if (mount && mount.innerHTML.trim()) {
+        mount.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        alert("અત્યારે કોઈ ખાસ Sale Offer ચાલુ નથી.");
+      }
+    }
+
+    function bottomNavSearch() {
+      setActiveBottomNav("search");
+      const inp = document.getElementById("searchItemInput");
+      if (inp) {
+        inp.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => inp.focus(), 250);
+      }
+    }
 
     function handleSecretBadgeTap() {
       if (isAdmin) return;
@@ -581,6 +689,7 @@
           if (loadedCount === files.length) {
             saveShopState();
             renderItems();
+            if (activeDetailItemId === targetId) openProductDetailModal(targetId);
           }
         });
       });
@@ -629,6 +738,116 @@
       document.getElementById("photoPreviewModal").classList.add("hidden");
       document.getElementById("photoModalImg").src = "";
       modalPhotosList = [];
+    }
+
+    function parseSizeOptions(sizeText) {
+      const raw = String(sizeText || "Free Size").trim();
+      if (!raw || raw.toLowerCase().includes(" to ")) return [raw];
+      return raw.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+
+    function openProductDetailModal(itemId) {
+      const item = items.find((x) => x.id === itemId);
+      if (!item) return;
+      activeDetailItemId = itemId;
+
+      const sizeOpts = parseSizeOptions(item.size);
+      selectedDetailSize = sizeOpts[0] || item.size;
+
+      document.getElementById("detailCatBadge").innerText = item.category;
+      document.getElementById("detailName").innerText = item.name;
+      document.getElementById("detailPrice").innerText = `₹${Number(item.price).toLocaleString()}`;
+      document.getElementById("detailSize").innerText = item.size;
+      document.getElementById("detailStock").innerText = item.stock;
+
+      const photoArr = Array.isArray(item.photos) ? item.photos : [];
+      const photoArea = document.getElementById("detailPhotoArea");
+      if (photoArr.length) {
+        photoArea.innerHTML = `
+          <div class="relative bg-slate-100 rounded-xl overflow-hidden">
+            <div id="detail-gallery-${item.id}" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
+              ${photoArr.map((src, idx) => `
+                <div onclick="openPhotoModalByItemId(${item.id}, ${idx})" class="w-full shrink-0 snap-center h-64 cursor-pointer relative">
+                  <img src="${src}" alt="${item.name} ${idx + 1}" class="w-full h-full object-cover object-center">
+                  <span class="absolute top-2 left-2 bg-black/65 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    ${idx + 1} / ${photoArr.length}
+                  </span>
+                </div>
+              `).join("")}
+            </div>
+            ${photoArr.length > 1 ? `
+              <button type="button" onclick="scrollGalleryById('detail-gallery-${item.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-8 h-8 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button type="button" onclick="scrollGalleryById('detail-gallery-${item.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-8 h-8 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            ` : ""}
+          </div>
+        `;
+      } else {
+        photoArea.innerHTML = `
+          <div class="h-44 rounded-xl bg-rose-50 border border-rose-100 flex flex-col items-center justify-center text-rose-400">
+            <i class="fa-solid fa-shirt text-3xl mb-1"></i>
+            <span class="text-[11px] font-bold">ફોટો ઉપલબ્ધ નથી</span>
+          </div>
+        `;
+      }
+
+      const chipsWrap = document.getElementById("detailSizeChips");
+      chipsWrap.innerHTML = "";
+      sizeOpts.forEach((sz) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const isSel = sz === selectedDetailSize;
+        chip.className = `px-3 py-1 rounded-lg text-xs font-bold border ${
+          isSel ? "bg-rose-600 text-white border-rose-600" : "bg-slate-50 text-slate-700 border-slate-200"
+        }`;
+        chip.innerText = sz;
+        chip.onclick = () => {
+          selectedDetailSize = sz;
+          openProductDetailModal(item.id);
+        };
+        chipsWrap.appendChild(chip);
+      });
+
+      const adminBox = document.getElementById("detailAdminActions");
+      if (isAdmin) {
+        adminBox.innerHTML = `
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="triggerAddPhotoToExistingItem(${item.id})" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold border border-indigo-200">
+              <i class="fa-solid fa-camera mr-1"></i>+ ફોટો
+            </button>
+            <button type="button" onclick="editItemPrice(${item.id}); openProductDetailModal(${item.id});" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold border border-amber-300">
+              <i class="fa-solid fa-pen mr-1"></i>ભાવ બદલો
+            </button>
+            <button type="button" onclick="adjustStock(${item.id}, -1); openProductDetailModal(${item.id});" class="px-2.5 py-1 rounded-lg bg-slate-200 text-xs font-bold">-</button>
+            <button type="button" onclick="adjustStock(${item.id}, 1); openProductDetailModal(${item.id});" class="px-2.5 py-1 rounded-lg bg-slate-200 text-xs font-bold">+</button>
+            <button type="button" onclick="deleteItem(${item.id}); closeProductDetailModal();" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `;
+      } else {
+        adminBox.innerHTML = "";
+      }
+
+      const orderBtn = document.getElementById("detailOrderBtn");
+      orderBtn.onclick = () => {
+        orderOnWhatsApp({
+          category: item.category,
+          name: item.name,
+          size: selectedDetailSize || item.size,
+          price: item.price
+        });
+      };
+
+      document.getElementById("productDetailModal").classList.remove("hidden");
+    }
+
+    function closeProductDetailModal() {
+      document.getElementById("productDetailModal").classList.add("hidden");
+      activeDetailItemId = null;
     }
 
     function renderHeader() {
@@ -874,7 +1093,7 @@
           <div class="relative bg-slate-100">
             <div id="sale-gallery-${sItem.id}" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
               ${photoArr.map((src, idx) => `
-                <div onclick="openPhotoModalBySaleId(${sItem.id}, ${idx})" class="w-full shrink-0 snap-center h-52 cursor-pointer relative">
+                <div onclick="openPhotoModalBySaleId(${sItem.id}, ${idx})" class="w-full shrink-0 snap-center h-44 cursor-pointer relative">
                   <img src="${src}" alt="${sItem.name} ${idx + 1}" class="w-full h-full object-cover object-center">
                   <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">
                     SALE • ${idx + 1}/${photoArr.length}
@@ -883,10 +1102,10 @@
               `).join("")}
             </div>
             ${hasMultiple ? `
-              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
+              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center border border-white/25">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
               </button>
-              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
+              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center border border-white/25">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
               </button>
             ` : ""}
@@ -894,24 +1113,24 @@
         ` : "";
 
         return `
-          <div class="bg-white rounded-2xl overflow-hidden shadow border border-amber-200">
+          <div class="bg-white rounded-xl overflow-hidden shadow border border-amber-200">
             ${galleryHtml}
-            <div class="p-3 flex items-center justify-between gap-2">
+            <div class="p-2.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">LIMITED OFFER</span>
-                <h4 class="font-black text-sm text-slate-900 mt-1">${sItem.name}</h4>
-                <p class="text-[11px] text-slate-600">સાઈઝ: <b>${sItem.size}</b></p>
-                <div class="flex items-center gap-2 mt-0.5">
-                  ${sItem.oldPrice ? `<span class="text-xs text-slate-400 line-through font-bold">₹${Number(sItem.oldPrice).toLocaleString()}</span>` : ""}
-                  <span class="text-base font-black text-rose-600">₹${Number(sItem.offerPrice).toLocaleString()}</span>
+                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">LIMITED OFFER</span>
+                <h4 class="font-black text-xs text-slate-900 mt-1 truncate">${sItem.name}</h4>
+                <p class="text-[10px] text-slate-600">સાઈઝ: <b>${sItem.size}</b></p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  ${sItem.oldPrice ? `<span class="text-[11px] text-slate-400 line-through font-bold">₹${Number(sItem.oldPrice).toLocaleString()}</span>` : ""}
+                  <span class="text-sm font-black text-rose-600">₹${Number(sItem.offerPrice).toLocaleString()}</span>
                 </div>
               </div>
-              <div class="flex flex-col items-end gap-1.5 shrink-0">
-                <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-gradient-to-r from-rose-600 to-amber-600 text-white text-xs font-black px-3 py-2 rounded-xl shadow">
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-gradient-to-r from-rose-600 to-amber-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl shadow">
                   <i class="fa-brands fa-whatsapp mr-1"></i>Offer Buy
                 </button>
                 ${isAdmin ? `
-                  <button type="button" onclick="deleteSaleOfferItem(${sItem.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[11px] font-bold">
+                  <button type="button" onclick="deleteSaleOfferItem(${sItem.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">
                     <i class="fa-solid fa-trash mr-0.5"></i>કાઢો
                   </button>
                 ` : ""}
@@ -922,19 +1141,17 @@
       }).join("") : `<p class="text-xs text-amber-100 text-center py-2">હજુ સેલ ઑફરમાં કોઈ આઈટમ ઉમેરી નથી.</p>`;
 
       mount.innerHTML = `
-        <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-2xl p-3.5 shadow-lg border border-amber-300 space-y-3">
-          <div class="flex items-center justify-between gap-2 text-white">
-            <div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">
-                🔥 ${saleCampaign.days} દિવસનો ખાસ સેલ
-              </span>
-              <h2 class="text-base font-black mt-1 drop-shadow">${saleCampaign.title}</h2>
-              <p class="text-[11px] text-amber-100 font-semibold">
-                તારીખ: ${formatDisplayDate(saleCampaign.startDate)} થી ${formatDisplayDate(saleCampaign.endDate)} સુધી
-              </p>
-            </div>
+        <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-2xl p-3 shadow-lg border border-amber-300 space-y-2.5">
+          <div class="text-white">
+            <span class="text-[9px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">
+              🔥 ${saleCampaign.days} દિવસનો ખાસ સેલ
+            </span>
+            <h2 class="text-sm font-black mt-1 drop-shadow">${saleCampaign.title}</h2>
+            <p class="text-[10px] text-amber-100 font-semibold">
+              તારીખ: ${formatDisplayDate(saleCampaign.startDate)} થી ${formatDisplayDate(saleCampaign.endDate)} સુધી
+            </p>
           </div>
-          <div class="space-y-2.5">${cardsHtml}</div>
+          <div class="space-y-2">${cardsHtml}</div>
         </section>
       `;
     }
@@ -992,8 +1209,8 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.onclick = () => { activeCategory = cat; renderTabs(); renderItems(); };
-        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm ${
-          active ? "bg-rose-600 text-white" : "bg-white text-slate-700 border border-rose-200"
+        btn.className = `px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shadow-sm ${
+          active ? "bg-rose-600 text-white" : "bg-white text-slate-700 border border-slate-200"
         }`;
         btn.innerText = cat === "All" ? "બધું" : cat;
         wrap.appendChild(btn);
@@ -1085,7 +1302,7 @@
       });
 
       if (!filtered.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-white rounded-2xl">કોઈ આઈટમ મળી નથી.</p>`;
+        list.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-6 bg-white rounded-2xl">કોઈ આઈટમ મળી નથી.</p>`;
         return;
       }
 
@@ -1098,70 +1315,55 @@
         }).replace(/'/g, "&apos;");
 
         const photoArr = Array.isArray(item.photos) ? item.photos : [];
-        const hasMultiple = photoArr.length > 1;
-        const galleryHtml = photoArr.length ? `
-          <div class="relative bg-slate-100">
-            <div id="gallery-${item.id}" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
-              ${photoArr.map((src, idx) => `
-                <div onclick="openPhotoModalByItemId(${item.id}, ${idx})" class="w-full shrink-0 snap-center h-56 cursor-pointer relative">
-                  <img src="${src}" alt="${item.name} ${idx + 1}" class="w-full h-full object-cover object-center">
-                  <span class="absolute top-2 left-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    ${idx + 1} / ${photoArr.length}
-                  </span>
-                </div>
-              `).join("")}
-            </div>
-            ${hasMultiple ? `
-              <button type="button" onclick="scrollGalleryById('gallery-${item.id}', -1)" aria-label="Scroll left" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
-                <i class="fa-solid fa-chevron-left text-xs"></i>
-              </button>
-              <button type="button" onclick="scrollGalleryById('gallery-${item.id}', 1)" aria-label="Scroll right" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center border border-white/25">
-                <i class="fa-solid fa-chevron-right text-xs"></i>
-              </button>
-            ` : ""}
-            <button type="button" onclick="openPhotoModalByItemId(${item.id}, 0)" class="absolute bottom-2 right-2 bg-black/65 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
-              <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>મોટો ફોટો
-            </button>
-          </div>
-        ` : "";
-
-        const adminPriceBtnHtml = isAdmin
-          ? `<button type="button" onclick="editItemPrice(${item.id})" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><i class="fa-solid fa-pen mr-0.5"></i>ભાવ બદલો</button>`
-          : "";
-
-        const card = document.createElement("div");
-        card.className = "bg-white rounded-2xl overflow-hidden shadow-sm border border-rose-100";
-        card.innerHTML = `
-          ${galleryHtml}
-          <div class="p-3.5 flex items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${item.category}</span>
-                ${isAdmin ? `
-                  <button type="button" onclick="triggerAddPhotoToExistingItem(${item.id})" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    <i class="fa-solid fa-camera mr-0.5"></i>+ ફોટો ઉમેરો
-                  </button>
-                ` : ""}
-              </div>
-              <h3 class="font-black text-sm text-slate-900 mt-1">${item.name}</h3>
-              <p class="text-xs text-slate-600">સાઈઝ: <b>${item.size}</b> • સ્ટોક: <b>${item.stock}</b></p>
-              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                <span class="text-sm font-black text-emerald-700">₹${Number(item.price).toLocaleString()}</span>
-                ${adminPriceBtnHtml}
-              </div>
-            </div>
-            <div class="flex flex-col items-end gap-1.5 shrink-0">
-              <button type="button" onclick='orderOnWhatsApp(${safePayload})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">
-                <i class="fa-brands fa-whatsapp mr-1"></i>ઓર્ડર કરો
-              </button>
-              ${isAdmin ? `
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="adjustStock(${item.id}, -1)" class="px-2 py-0.5 rounded bg-slate-200 text-xs font-bold">-</button>
-                  <button type="button" onclick="adjustStock(${item.id}, 1)" class="px-2 py-0.5 rounded bg-slate-200 text-xs font-bold">+</button>
-                  <button type="button" onclick="deleteItem(${item.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
-                </div>
+        const thumbHtml = photoArr.length
+          ? `
+            <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-slate-100 cursor-pointer overflow-hidden">
+              <img src="${photoArr[0]}" alt="${item.name}" class="w-full h-full object-cover object-center">
+              <span class="absolute top-1.5 left-1.5 bg-white/95 text-rose-700 text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm">
+                ${item.category}
+              </span>
+              ${photoArr.length > 1 ? `
+                <span class="absolute bottom-1.5 right-1.5 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                  <i class="fa-solid fa-images mr-0.5"></i>${photoArr.length}
+                </span>
               ` : ""}
             </div>
+          `
+          : `
+            <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-rose-50 cursor-pointer flex flex-col items-center justify-center text-rose-300">
+              <i class="fa-solid fa-shirt text-2xl mb-1"></i>
+              <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">${item.category}</span>
+            </div>
+          `;
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            ${thumbHtml}
+            <div onclick="openProductDetailModal(${item.id})" class="p-2.5 cursor-pointer">
+              <h3 class="font-bold text-xs text-slate-900 line-clamp-2 leading-snug">${item.name}</h3>
+              <p class="text-[10px] text-slate-500 mt-0.5 truncate">Size: <b class="text-slate-700">${item.size}</b></p>
+              <div class="flex items-center justify-between mt-1">
+                <span class="text-sm font-black text-slate-900">₹${Number(item.price).toLocaleString()}</span>
+                <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Stock: ${item.stock}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-2.5 pb-2.5 space-y-1.5">
+            <button type="button" onclick='orderOnWhatsApp(${safePayload})' class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-lg shadow-sm flex items-center justify-center gap-1">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>ઓર્ડર કરો</span>
+            </button>
+            ${isAdmin ? `
+              <div class="flex items-center justify-between gap-1 pt-0.5">
+                <button type="button" onclick="editItemPrice(${item.id})" class="flex-1 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">ભાવ</button>
+                <button type="button" onclick="adjustStock(${item.id}, -1)" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold">-</button>
+                <button type="button" onclick="adjustStock(${item.id}, 1)" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold">+</button>
+                <button type="button" onclick="deleteItem(${item.id})" class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            ` : ""}
           </div>
         `;
         list.appendChild(card);
