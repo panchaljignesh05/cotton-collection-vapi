@@ -301,6 +301,8 @@
         latestReelsBtn: "Latest Reels",
         watchReelHint: "Watch Reel",
         noReels: "No Reels added yet.",
+        comingSoonBadge: "COMING SOON",
+        startsOnPrefix: "Starts on",
         saleBadgePrefix: "Day Sale",
         saleDateConnector: "to",
         noSaleItems: "No items added to Sale Offer yet.",
@@ -415,6 +417,8 @@
         latestReelsBtn: "Latest Reels",
         watchReelHint: "Reel देखें",
         noReels: "अभी कोई Reel नहीं जोड़ी गई है।",
+        comingSoonBadge: "COMING SOON",
+        startsOnPrefix: "शुरू होगा",
         saleBadgePrefix: "दिन की सेल",
         saleDateConnector: "से",
         noSaleItems: "Sale Offer में अभी कोई आइटम नहीं है।",
@@ -529,6 +533,8 @@
         latestReelsBtn: "Latest Reels",
         watchReelHint: "રીલ જુઓ",
         noReels: "હજુ કોઈ Reel ઉમેરી નથી.",
+        comingSoonBadge: "COMING SOON",
+        startsOnPrefix: "શરૂ થશે",
         saleBadgePrefix: "દિવસનો સેલ",
         saleDateConnector: "થી",
         noSaleItems: "હજુ સેલ ઑફરમાં કોઈ આઈટમ ઉમેરી નથી.",
@@ -1768,21 +1774,30 @@
       window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    function isSaleCurrentlyValid() {
-      if (!saleCampaign || !saleCampaign.active) return false;
+    function getSaleStatus() {
+      if (!saleCampaign || !saleCampaign.active) return "inactive";
       const today = todayIsoDate();
-      if (saleCampaign.endDate && today > saleCampaign.endDate) return false;
-      return true;
+      if (saleCampaign.startDate && today < saleCampaign.startDate) return "upcoming";
+      if (saleCampaign.endDate && today > saleCampaign.endDate) return "expired";
+      return "live";
+    }
+
+    function isSaleCurrentlyValid() {
+      const st = getSaleStatus();
+      return st === "live" || st === "upcoming";
     }
 
     function renderSaleOfferPublicMount() {
       const mount = document.getElementById("saleOfferPublicMount");
+      const saleStatus = getSaleStatus();
       const valid = isSaleCurrentlyValid();
       const sItems = Array.isArray(saleCampaign.items) ? saleCampaign.items : [];
       if (!valid || (!sItems.length && !isAdmin)) {
         mount.innerHTML = "";
         return;
       }
+
+      const isUpcoming = saleStatus === "upcoming";
 
       const cardsHtml = sItems.length ? sItems.map((sItem) => {
         const photoArr = Array.isArray(sItem.photos) ? sItem.photos : [];
@@ -1804,8 +1819,8 @@
               ${photoArr.map((src, idx) => `
                 <div onclick="openPhotoModalBySaleId(${sItem.id}, ${idx})" class="w-full shrink-0 snap-center h-44 cursor-pointer relative">
                   <img src="${src}" alt="${sItem.name} ${idx + 1}" class="w-full h-full object-cover object-center">
-                  <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded shadow">
-                    SALE • ${idx + 1}/${photoArr.length}
+                  <span class="absolute top-2 left-2 ${isUpcoming ? "bg-indigo-700" : "bg-rose-600"} text-white text-[10px] font-black px-2 py-0.5 rounded shadow">
+                    ${isUpcoming ? t("comingSoonBadge") : "SALE"} • ${idx + 1}/${photoArr.length}
                   </span>
                 </div>
               `).join("")}
@@ -1835,9 +1850,15 @@
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
-                <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
-                  <i class="fa-brands fa-whatsapp mr-1"></i>${t("orderNow")}
-                </button>
+                ${isUpcoming ? `
+                  <span class="bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold px-2 py-1 rounded-lg">
+                    ${t("comingSoonBadge")}
+                  </span>
+                ` : `
+                  <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
+                    <i class="fa-brands fa-whatsapp mr-1"></i>${t("orderNow")}
+                  </button>
+                `}
                 ${isAdmin ? `
                   <button type="button" onclick="deleteSaleOfferItem(${sItem.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">
                     <i class="fa-solid fa-trash"></i>
@@ -1849,12 +1870,14 @@
         `;
       }).join("") : `<p class="text-xs text-amber-100 text-center py-2">${t("noSaleItems")}</p>`;
 
+      const topBadgeHtml = isUpcoming
+        ? `<span class="text-[9px] font-black uppercase tracking-wider bg-indigo-950/75 text-amber-200 px-2 py-0.5 rounded-full border border-amber-300/40">⏳ ${t("comingSoonBadge")} • ${t("startsOnPrefix")} ${formatDisplayDate(saleCampaign.startDate)}</span>`
+        : `<span class="text-[9px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">🔥 ${saleCampaign.days} ${t("saleBadgePrefix")}</span>`;
+
       mount.innerHTML = `
         <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-xl p-3 shadow border border-amber-300 space-y-2">
           <div class="text-white">
-            <span class="text-[9px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">
-              🔥 ${saleCampaign.days} ${t("saleBadgePrefix")}
-            </span>
+            ${topBadgeHtml}
             <h2 class="text-sm font-black mt-1 drop-shadow">${saleCampaign.title}</h2>
             <p class="text-[10px] text-amber-100 font-semibold">
               ${formatDisplayDate(saleCampaign.startDate)} ${t("saleDateConnector")} ${formatDisplayDate(saleCampaign.endDate)}
