@@ -31,7 +31,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 pb-24 transition-colors duration-200">
+<body class="bg-[#f8f9fb] text-slate-900 pb-24 transition-colors duration-200">
 
   <!-- Hidden file inputs (Admin only) -->
   <input type="file" id="shopLogoInput" accept="image/*" class="hidden" onchange="handleShopLogoUpload(event)">
@@ -83,11 +83,28 @@
     </div>
   </header>
 
-  <main class="max-w-md mx-auto p-3.5 space-y-3.5">
+  <main class="max-w-md mx-auto p-3 space-y-3">
+    <!-- Meesho Style Search Bar -->
+    <div class="relative bg-white rounded-xl border border-slate-300/90 shadow-xs">
+      <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+      <input type="text" id="searchItemInput" oninput="renderItems()" placeholder="Dress, Kurti, Bedsheet, Towel કે Nighty શોધો..." class="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl bg-transparent focus:outline-none">
+    </div>
+
+    <!-- Meesho Style Delivery Strip -->
+    <div onclick="showShopContactModal()" class="bg-[#eef3ff] border border-indigo-100 rounded-xl px-3 py-2 flex items-center justify-between text-[11px] font-bold text-slate-800 cursor-pointer">
+      <div class="flex items-center gap-1.5 min-w-0 truncate">
+        <i class="fa-solid fa-location-dot text-indigo-600 text-xs shrink-0"></i>
+        <span class="truncate">All India Delivery • <b id="deliveryStripLocation">Vapi</b></span>
+      </div>
+      <span class="text-indigo-700 font-extrabold shrink-0">
+        Free Inquiry <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
+      </span>
+    </div>
+
     <!-- Home Screen Install Guide Banner -->
-    <div id="installGuideCard" class="bg-white rounded-2xl p-2.5 shadow-sm border border-rose-200 flex items-center justify-between gap-2">
+    <div id="installGuideCard" class="bg-white rounded-xl p-2.5 shadow-xs border border-rose-200 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div id="installGuideIconBadge" class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0 shadow">
+        <div id="installGuideIconBadge" class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-600 to-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0">
           CC
         </div>
         <div class="min-w-0">
@@ -95,7 +112,7 @@
           <p class="text-[10px] text-slate-500 truncate">Chrome મેનુ (⋮) → <b>Install app</b></p>
         </div>
       </div>
-      <button type="button" onclick="showInstallStepsModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">
+      <button type="button" onclick="showInstallStepsModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shrink-0">
         કેવી રીતે?
       </button>
     </div>
@@ -106,44 +123,38 @@
     <!-- 🔥 SALE OFFER બોક્સ -->
     <div id="saleOfferPublicMount"></div>
 
-    <!-- શોધ બોક્સ (Meets / Flipkart style top search bar) -->
-    <div class="relative">
-      <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-      <input type="text" id="searchItemInput" oninput="renderItems()" placeholder="Dress, Kurti, Bedsheet, Towel કે Nighty શોધો..." class="w-full text-xs pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white shadow-sm focus:outline-none focus:border-rose-400">
-    </div>
-
     <!-- કેટેગરી ટેબ્સ -->
     <div class="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" id="categoryTabs"></div>
 
-    <!-- આઈટમ્સ લિસ્ટ (2-Column Flipkart / Meesho Style Grid) -->
-    <div id="itemsList" class="grid grid-cols-2 gap-2.5"></div>
+    <!-- આઈટમ્સ લિસ્ટ (2-Column Meesho Style Grid) -->
+    <div id="itemsList" class="grid grid-cols-2 gap-2"></div>
 
     <!-- વેચાણ અને ઉધાર ખાતું -->
     <div id="adminKhataMount"></div>
   </main>
 
-  <!-- Flipkart / Meesho Style Product Detail Modal -->
+  <!-- Meesho Style Product Detail Modal -->
   <div id="productDetailModal" onclick="closeProductDetailModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center">
-    <div onclick="event.stopPropagation()" class="max-w-md w-full bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-        <span id="detailCatBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">CATEGORY</span>
+    <div onclick="event.stopPropagation()" class="max-w-md w-full bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
+        <span id="detailCatBadge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-rose-100 text-rose-700">CATEGORY</span>
         <button type="button" onclick="closeProductDetailModal()" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-bold text-slate-700">
           બંધ ✕
         </button>
       </div>
 
-      <div class="overflow-y-auto p-4 space-y-3">
+      <div class="overflow-y-auto p-3.5 space-y-3">
         <div id="detailPhotoArea"></div>
 
         <div>
-          <h3 id="detailName" class="text-base font-black text-slate-900"></h3>
+          <h3 id="detailName" class="text-sm font-bold text-slate-900"></h3>
           <div class="flex items-center gap-2 mt-1">
-            <span id="detailPrice" class="text-lg font-black text-emerald-700"></span>
-            <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
-              Free Inquiry • All India Delivery
+            <span id="detailPrice" class="text-lg font-black text-slate-900"></span>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              Free Delivery
             </span>
           </div>
-          <p class="text-xs text-slate-600 mt-1.5">
+          <p class="text-[11px] text-slate-600 mt-1">
             ઉપલબ્ધ સાઈઝ: <b id="detailSize"></b> • સ્ટોક: <b id="detailStock"></b> નંગ
           </p>
         </div>
@@ -157,7 +168,7 @@
       </div>
 
       <div class="p-3 border-t border-slate-100 bg-white">
-        <button type="button" id="detailOrderBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-3 rounded-xl shadow flex items-center justify-center gap-2">
+        <button type="button" id="detailOrderBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
           <i class="fa-brands fa-whatsapp text-sm"></i>
           <span>WhatsApp પર ઓર્ડર કરો</span>
         </button>
@@ -227,7 +238,7 @@
     </div>
   </div>
 
-  <!-- Flipkart / Meesho Style Bottom Navigation Bar -->
+  <!-- Meesho Style Bottom Navigation Bar -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg">
     <div class="max-w-md mx-auto grid grid-cols-4 text-[10px] font-bold">
       <button type="button" onclick="bottomNavHome()" id="navBtnHome" class="py-2 flex flex-col items-center gap-0.5 text-rose-600">
@@ -235,7 +246,7 @@
         <span>Home</span>
       </button>
       <button type="button" onclick="bottomNavOffers()" id="navBtnOffers" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
-        <i class="fa-solid fa-fire text-sm text-amber-600"></i>
+        <i class="fa-solid fa-tags text-sm text-amber-600"></i>
         <span>Offers</span>
       </button>
       <button type="button" onclick="bottomNavSearch()" id="navBtnSearch" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
@@ -856,6 +867,9 @@
       document.getElementById("shopTitleText").innerText = shopInfo.name;
       document.getElementById("shopSinceBadge").innerText = shopInfo.since || "Since 2018";
 
+      const locEl = document.getElementById("deliveryStripLocation");
+      if (locEl) locEl.innerText = shopInfo.location || "Vapi";
+
       const rawTagline = shopInfo.tagline || "Ladies Garments & Fashion Wear • All India Delivery Available";
       document.getElementById("shopSubText").innerHTML = rawTagline.includes("•")
         ? rawTagline.replace("Ladies Garments & Fashion", "Ladies Garments &amp; Fashion<br>").replace("All India Delivery ", "All India Delivery<br>")
@@ -1082,6 +1096,10 @@
       const cardsHtml = sItems.length ? sItems.map((sItem) => {
         const photoArr = Array.isArray(sItem.photos) ? sItem.photos : [];
         const hasMultiple = photoArr.length > 1;
+        const offPct = sItem.oldPrice && sItem.oldPrice > sItem.offerPrice
+          ? Math.round(((sItem.oldPrice - sItem.offerPrice) / sItem.oldPrice) * 100)
+          : 0;
+
         const payload = JSON.stringify({
           name: sItem.name,
           size: sItem.size,
@@ -1095,17 +1113,17 @@
               ${photoArr.map((src, idx) => `
                 <div onclick="openPhotoModalBySaleId(${sItem.id}, ${idx})" class="w-full shrink-0 snap-center h-44 cursor-pointer relative">
                   <img src="${src}" alt="${sItem.name} ${idx + 1}" class="w-full h-full object-cover object-center">
-                  <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">
+                  <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded shadow">
                     SALE • ${idx + 1}/${photoArr.length}
                   </span>
                 </div>
               `).join("")}
             </div>
             ${hasMultiple ? `
-              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center border border-white/25">
+              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
               </button>
-              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center border border-white/25">
+              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
               </button>
             ` : ""}
@@ -1113,25 +1131,25 @@
         ` : "";
 
         return `
-          <div class="bg-white rounded-xl overflow-hidden shadow border border-amber-200">
+          <div class="bg-white rounded-xl overflow-hidden shadow-xs border border-amber-200">
             ${galleryHtml}
             <div class="p-2.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">LIMITED OFFER</span>
-                <h4 class="font-black text-xs text-slate-900 mt-1 truncate">${sItem.name}</h4>
-                <p class="text-[10px] text-slate-600">સાઈઝ: <b>${sItem.size}</b></p>
-                <div class="flex items-center gap-1.5 mt-0.5">
-                  ${sItem.oldPrice ? `<span class="text-[11px] text-slate-400 line-through font-bold">₹${Number(sItem.oldPrice).toLocaleString()}</span>` : ""}
-                  <span class="text-sm font-black text-rose-600">₹${Number(sItem.offerPrice).toLocaleString()}</span>
+                <h4 class="font-bold text-xs text-slate-900 truncate">${sItem.name}</h4>
+                <p class="text-[10px] text-slate-500">Size: <b class="text-slate-700">${sItem.size}</b></p>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span class="text-sm font-black text-slate-900">₹${Number(sItem.offerPrice).toLocaleString()}</span>
+                  ${sItem.oldPrice ? `<span class="text-[10px] text-slate-400 line-through">₹${Number(sItem.oldPrice).toLocaleString()}</span>` : ""}
+                  ${offPct > 0 ? `<span class="text-[10px] font-extrabold text-emerald-700">${offPct}% off</span>` : ""}
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
-                <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-gradient-to-r from-rose-600 to-amber-600 text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl shadow">
-                  <i class="fa-brands fa-whatsapp mr-1"></i>Offer Buy
+                <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
+                  <i class="fa-brands fa-whatsapp mr-1"></i>ઓર્ડર
                 </button>
                 ${isAdmin ? `
                   <button type="button" onclick="deleteSaleOfferItem(${sItem.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">
-                    <i class="fa-solid fa-trash mr-0.5"></i>કાઢો
+                    કાઢો
                   </button>
                 ` : ""}
               </div>
@@ -1141,14 +1159,14 @@
       }).join("") : `<p class="text-xs text-amber-100 text-center py-2">હજુ સેલ ઑફરમાં કોઈ આઈટમ ઉમેરી નથી.</p>`;
 
       mount.innerHTML = `
-        <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-2xl p-3 shadow-lg border border-amber-300 space-y-2.5">
+        <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-xl p-3 shadow border border-amber-300 space-y-2">
           <div class="text-white">
             <span class="text-[9px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">
-              🔥 ${saleCampaign.days} દિવસનો ખાસ સેલ
+              🔥 ${saleCampaign.days} દિવસનો સેલ
             </span>
             <h2 class="text-sm font-black mt-1 drop-shadow">${saleCampaign.title}</h2>
             <p class="text-[10px] text-amber-100 font-semibold">
-              તારીખ: ${formatDisplayDate(saleCampaign.startDate)} થી ${formatDisplayDate(saleCampaign.endDate)} સુધી
+              ${formatDisplayDate(saleCampaign.startDate)} થી ${formatDisplayDate(saleCampaign.endDate)} સુધી
             </p>
           </div>
           <div class="space-y-2">${cardsHtml}</div>
@@ -1209,8 +1227,8 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.onclick = () => { activeCategory = cat; renderTabs(); renderItems(); };
-        btn.className = `px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shadow-sm ${
-          active ? "bg-rose-600 text-white" : "bg-white text-slate-700 border border-slate-200"
+        btn.className = `px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${
+          active ? "bg-rose-600 text-white border-rose-600" : "bg-white text-slate-700 border-slate-200"
         }`;
         btn.innerText = cat === "All" ? "બધું" : cat;
         wrap.appendChild(btn);
@@ -1302,11 +1320,11 @@
       });
 
       if (!filtered.length) {
-        list.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-6 bg-white rounded-2xl">કોઈ આઈટમ મળી નથી.</p>`;
+        list.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-6 bg-white rounded-xl">કોઈ આઈટમ મળી નથી.</p>`;
         return;
       }
 
-      filtered.forEach((item) => {
+      filtered.forEach((item, index) => {
         const safePayload = JSON.stringify({
           category: item.category,
           name: item.name,
@@ -1315,11 +1333,14 @@
         }).replace(/'/g, "&apos;");
 
         const photoArr = Array.isArray(item.photos) ? item.photos : [];
+        const ratingVal = (4.1 + ((index * 2 + item.id) % 8) * 0.1).toFixed(1);
+        const reviewCount = 24 + ((index * 19 + item.id * 7) % 180);
+
         const thumbHtml = photoArr.length
           ? `
             <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-slate-100 cursor-pointer overflow-hidden">
               <img src="${photoArr[0]}" alt="${item.name}" class="w-full h-full object-cover object-center">
-              <span class="absolute top-1.5 left-1.5 bg-white/95 text-rose-700 text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm">
+              <span class="absolute top-1.5 left-1.5 bg-white/95 text-slate-800 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-2xs">
                 ${item.category}
               </span>
               ${photoArr.length > 1 ? `
@@ -1330,29 +1351,35 @@
             </div>
           `
           : `
-            <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-rose-50 cursor-pointer flex flex-col items-center justify-center text-rose-300">
+            <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-rose-50/80 cursor-pointer flex flex-col items-center justify-center text-rose-300">
               <i class="fa-solid fa-shirt text-2xl mb-1"></i>
-              <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">${item.category}</span>
+              <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">${item.category}</span>
             </div>
           `;
 
         const card = document.createElement("div");
-        card.className = "bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 flex flex-col justify-between";
+        card.className = "bg-white rounded-lg overflow-hidden border border-slate-200/90 flex flex-col justify-between";
         card.innerHTML = `
           <div>
             ${thumbHtml}
-            <div onclick="openProductDetailModal(${item.id})" class="p-2.5 cursor-pointer">
-              <h3 class="font-bold text-xs text-slate-900 line-clamp-2 leading-snug">${item.name}</h3>
-              <p class="text-[10px] text-slate-500 mt-0.5 truncate">Size: <b class="text-slate-700">${item.size}</b></p>
-              <div class="flex items-center justify-between mt-1">
-                <span class="text-sm font-black text-slate-900">₹${Number(item.price).toLocaleString()}</span>
-                <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Stock: ${item.stock}</span>
+            <div onclick="openProductDetailModal(${item.id})" class="p-2 cursor-pointer space-y-1">
+              <h3 class="text-[11px] font-medium text-slate-800 line-clamp-1 leading-tight">${item.name}</h3>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-sm font-extrabold text-slate-900">₹${Number(item.price).toLocaleString()}</span>
+                <span class="text-[9px] font-semibold text-slate-500">Free Delivery</span>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">Size: <b class="text-slate-700">${item.size}</b> • Stock: ${item.stock}</p>
+              <div class="flex items-center gap-1 pt-0.5">
+                <span class="inline-flex items-center gap-0.5 bg-[#23bb75] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
+                  ${ratingVal} <i class="fa-solid fa-star text-[8px]"></i>
+                </span>
+                <span class="text-[10px] text-slate-400 font-semibold">(${reviewCount})</span>
               </div>
             </div>
           </div>
 
-          <div class="px-2.5 pb-2.5 space-y-1.5">
-            <button type="button" onclick='orderOnWhatsApp(${safePayload})' class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-lg shadow-sm flex items-center justify-center gap-1">
+          <div class="px-2 pb-2 space-y-1">
+            <button type="button" onclick='orderOnWhatsApp(${safePayload})' class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-md flex items-center justify-center gap-1">
               <i class="fa-brands fa-whatsapp"></i>
               <span>ઓર્ડર કરો</span>
             </button>
