@@ -299,6 +299,7 @@
         reelsTitle: "Video Finds • Instagram Reels",
         reelsSub: "Swipe Left ↔ Right to watch reels",
         latestReelsBtn: "Latest Reels",
+        watchReelHint: "Watch Reel",
         noReels: "No Reels added yet.",
         saleBadgePrefix: "Day Sale",
         saleDateConnector: "to",
@@ -334,7 +335,7 @@
         addReelTitle: "Add Instagram Reel (Video Finds)",
         reelTitlePh: "Reel Item Name",
         reelSizePh: "Size (e.g. M, L, XL)",
-        reelPricePh: "Price ₹",
+        reelPricePh: "Price ₹ (Optional)",
         coverPhotoBtn: "Cover Photo",
         reelUrlPh: "Paste Instagram Reel Link here",
         addReelBtn: "+ Add Reel",
@@ -371,6 +372,7 @@
         shortPinAlert: "Please enter a new PIN with at least 4 digits.",
         pinChangedAlert: "Admin PIN changed successfully!",
         needNamePriceAlert: "Please enter item name and price.",
+        needReelNameAlert: "Please enter the Reel item name.",
         pricePromptPrefix: "Enter new price ₹ for",
         invalidPriceAlert: "Please enter a valid price.",
         confirmDeleteItem: "Delete this item?",
@@ -411,6 +413,7 @@
         reelsTitle: "Video Finds • Instagram Reels",
         reelsSub: "Left ↔ Right स्वाइप करके Reels देखें",
         latestReelsBtn: "Latest Reels",
+        watchReelHint: "Reel देखें",
         noReels: "अभी कोई Reel नहीं जोड़ी गई है।",
         saleBadgePrefix: "दिन की सेल",
         saleDateConnector: "से",
@@ -446,7 +449,7 @@
         addReelTitle: "नई Instagram Reel जोड़ें (Video Finds)",
         reelTitlePh: "Reel आइटम का नाम",
         reelSizePh: "Size (जैसे M, L, XL)",
-        reelPricePh: "कीमत ₹",
+        reelPricePh: "कीमत ₹ (Optional)",
         coverPhotoBtn: "कवर फोटो",
         reelUrlPh: "Instagram Reel Link यहाँ पेस्ट करें",
         addReelBtn: "+ Reel जोड़ें",
@@ -483,6 +486,7 @@
         shortPinAlert: "कृपया कम से कम 4 अंकों का नया PIN डालें।",
         pinChangedAlert: "एडमिन PIN सफलतापूर्वक बदल गया!",
         needNamePriceAlert: "कृपया आइटम का नाम और कीमत लिखें।",
+        needReelNameAlert: "कृपया Reel आइटम का नाम लिखें।",
         pricePromptPrefix: "के लिए नई कीमत ₹ डालें:",
         invalidPriceAlert: "कृपया सही कीमत डालें।",
         confirmDeleteItem: "क्या यह आइटम हटाना है?",
@@ -523,6 +527,7 @@
         reelsTitle: "Video Finds • Instagram Reels",
         reelsSub: "Left ↔ Right સ્વાઇપ કરીને રીલ્સ જુઓ",
         latestReelsBtn: "Latest Reels",
+        watchReelHint: "રીલ જુઓ",
         noReels: "હજુ કોઈ Reel ઉમેરી નથી.",
         saleBadgePrefix: "દિવસનો સેલ",
         saleDateConnector: "થી",
@@ -558,7 +563,7 @@
         addReelTitle: "નવી Instagram Reel ઉમેરો (Video Finds)",
         reelTitlePh: "રીલ આઈટમનું નામ",
         reelSizePh: "સાઈઝ (દા.ત. M, L, XL)",
-        reelPricePh: "કિંમત ₹",
+        reelPricePh: "કિંમત ₹ (વૈકલ્પિક)",
         coverPhotoBtn: "કવર ફોટો",
         reelUrlPh: "Instagram Reel Link અહીં પેસ્ટ કરો",
         addReelBtn: "+ Reel ઉમેરો",
@@ -595,6 +600,7 @@
         shortPinAlert: "કૃપા કરીને ઓછામાં ઓછા 4 અંકનો નવો PIN નાખો.",
         pinChangedAlert: "એડમિન PIN સફળતાપૂર્વક બદલાઈ ગયો!",
         needNamePriceAlert: "કૃપા કરીને આઈટમનું નામ અને કિંમત લખો.",
+        needReelNameAlert: "કૃપા કરીને રીલ આઈટમનું નામ લખો.",
         pricePromptPrefix: "ની નવી કિંમત ₹ દાખલ કરો:",
         invalidPriceAlert: "કૃપા કરીને સાચી કિંમત દાખલ કરો.",
         confirmDeleteItem: "આ આઈટમ કાઢી નાખવી છે?",
@@ -1447,8 +1453,8 @@
       const size = (document.getElementById("newReelSize").value || "").trim() || "Free Size";
       const price = Number(document.getElementById("newReelPrice").value || 0);
       let reelUrl = (document.getElementById("newReelUrl").value || "").trim();
-      if (!title || !price) {
-        alert(t("needNamePriceAlert"));
+      if (!title) {
+        alert(t("needReelNameAlert"));
         return;
       }
       if (!reelUrl) {
@@ -1458,7 +1464,7 @@
         id: Date.now(),
         title,
         size,
-        price,
+        price: price > 0 ? price : 0,
         reelUrl,
         coverPhoto: pendingReelCover || ""
       });
@@ -1492,8 +1498,12 @@
           category: "Instagram Reel",
           name: r.title,
           size: r.size,
-          price: r.price
+          price: Number(r.price || 0)
         }).replace(/'/g, "&apos;");
+
+        const priceLineHtml = Number(r.price) > 0
+          ? `₹${Number(r.price).toLocaleString()} • ${r.size}`
+          : `${r.size} • ${t("watchReelHint")}`;
 
         const coverHtml = r.coverPhoto
           ? `<img src="${r.coverPhoto}" alt="${r.title}" class="w-full h-full object-cover object-center">`
@@ -1517,7 +1527,7 @@
               </span>
               <div class="absolute bottom-2 inset-x-2">
                 <p class="text-[11px] font-bold leading-tight line-clamp-1">${r.title}</p>
-                <p class="text-[10px] text-amber-300 font-extrabold">₹${Number(r.price).toLocaleString()} • ${r.size}</p>
+                <p class="text-[10px] text-amber-300 font-extrabold truncate">${priceLineHtml}</p>
               </div>
             </a>
 
@@ -1995,12 +2005,15 @@
     function orderOnWhatsApp(item) {
       const phone = String(shopInfo.phone || "9586761061").replace(/\D/g, "");
       const waPhone = phone.length === 10 ? "91" + phone : phone;
+      const priceLine = Number(item.price) > 0
+        ? `• Price: *₹${Number(item.price).toLocaleString()}*`
+        : `• Price: *Please share price & details*`;
       const msg = `Hello *${shopInfo.name}* (${shopInfo.location}),\n` +
-        `I would like to order this item:\n` +
+        `I would like to order / inquire about this item:\n` +
         `• Category: *${item.category}*\n` +
         `• Item: *${item.name}*\n` +
         `• Size: *${item.size}*\n` +
-        `• Price: *₹${Number(item.price).toLocaleString()}*`;
+        priceLine;
       window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
