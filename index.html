@@ -831,7 +831,7 @@
       btn.onclick = (ev) => toggleSaveItem(itemId, ev);
     }
 
-    function switchAppPage(pageKey) {
+    function applyPageViewOnly(pageKey) {
       activePage = pageKey;
       const pages = {
         home: document.getElementById("pageViewHome"),
@@ -866,6 +866,24 @@
       if (pageKey === "saved") renderSavedWishlistPage();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    function switchAppPage(pageKey, fromPopstate) {
+      if (!fromPopstate && pageKey !== activePage) {
+        try {
+          history.pushState({ ccPage: pageKey }, "", window.location.href);
+        } catch (_) {}
+      }
+      applyPageViewOnly(pageKey);
+    }
+
+    window.addEventListener("popstate", function (ev) {
+      const targetPage = (ev.state && ev.state.ccPage) ? ev.state.ccPage : "home";
+      applyPageViewOnly(targetPage);
+    });
+
+    try {
+      history.replaceState({ ccPage: "home" }, "", window.location.href);
+    } catch (_) {}
 
     let voterId = localStorage.getItem("cotton_collection_voter_v1");
     if (!voterId) {
