@@ -36,6 +36,11 @@
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.85));
     }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-animate { animation: fadeSlideIn 0.2s ease-out; }
   </style>
 </head>
 <body class="bg-[#f6f7fb] text-slate-900 pb-24 transition-colors duration-200">
@@ -47,7 +52,7 @@
   <input type="file" id="shopRestoreInput" accept=".json,application/json" class="hidden" onchange="importShopBackup(event)">
 
   <!-- Header Box -->
-  <header id="mainHeaderBox" class="relative overflow-visible bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 text-white px-3.5 py-3 shadow-lg min-h-[172px] flex flex-col justify-between">
+  <header id="mainHeaderBox" class="relative overflow-visible bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 text-white px-3.5 py-3 shadow-lg min-h-[168px] flex flex-col justify-between">
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
       <img id="shopBannerImg" src="" alt="Shop Banner" class="hidden w-full h-full object-cover object-center">
       <div id="shopBannerOverlay" class="hidden absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75"></div>
@@ -77,7 +82,7 @@
     </div>
 
     <!-- Bottom Header Details -->
-    <div id="headerBottomDetailsRow" class="relative z-10 w-full max-w-md mx-auto flex items-end justify-between gap-2 pt-6">
+    <div id="headerBottomDetailsRow" class="relative z-10 w-full max-w-md mx-auto flex items-end justify-between gap-2 pt-5">
       <p id="shopSubText" class="max-w-[52%] text-[10px] leading-snug text-white font-semibold text-left drop-shadow">
         Ladies Garments &amp; Fashion<br>Wear • All India Delivery<br>Available
       </p>
@@ -89,64 +94,100 @@
   </header>
 
   <main class="max-w-md mx-auto p-3 space-y-3">
-    <!-- Search Bar -->
-    <div class="relative bg-white rounded-xl border border-slate-300/90 shadow-2xs">
-      <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-      <input type="text" id="searchItemInput" oninput="renderItems()" placeholder="Search Dress, Kurti, Bedsheet, Towel or Nighty..." class="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl bg-transparent focus:outline-none">
-    </div>
 
-    <!-- Delivery Strip -->
-    <div onclick="showShopContactModal()" class="bg-[#eef3ff] border border-indigo-100 rounded-xl px-3 py-2 flex items-center justify-between text-[11px] font-bold text-slate-800 cursor-pointer">
-      <div class="flex items-center gap-1.5 min-w-0 truncate">
-        <i class="fa-solid fa-location-dot text-indigo-600 text-xs shrink-0"></i>
-        <span id="deliveryStripText" class="truncate">All India Delivery • <b id="deliveryStripLocation">Vapi</b></span>
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <div id="pageViewHome" class="space-y-3 page-animate">
+      <!-- Search Bar -->
+      <div class="relative bg-white rounded-xl border border-slate-300/90 shadow-2xs">
+        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="searchItemInput" oninput="renderItems()" placeholder="Search Dress, Kurti, Bedsheet, Towel or Nighty..." class="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl bg-transparent focus:outline-none">
       </div>
-      <span id="directOrderStripBtn" class="text-indigo-700 font-extrabold shrink-0">
-        Direct Order <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
-      </span>
-    </div>
 
-    <!-- Home Screen Install Guide Banner -->
-    <div id="installGuideCard" class="bg-white rounded-xl p-2.5 shadow-2xs border border-rose-200 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div id="installGuideIconBadge" class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-600 to-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0">
-          CC
+      <!-- Delivery Strip -->
+      <div onclick="showShopContactModal()" class="bg-[#eef3ff] border border-indigo-100 rounded-xl px-3 py-2 flex items-center justify-between text-[11px] font-bold text-slate-800 cursor-pointer">
+        <div class="flex items-center gap-1.5 min-w-0 truncate">
+          <i class="fa-solid fa-location-dot text-indigo-600 text-xs shrink-0"></i>
+          <span id="deliveryStripText" class="truncate">All India Delivery • <b id="deliveryStripLocation">Vapi</b></span>
         </div>
-        <div class="min-w-0">
-          <p id="installGuideTitle" class="text-[11px] font-black text-slate-900 truncate">Install App on Home Screen</p>
-          <p id="installGuideSub" class="text-[10px] text-slate-500 truncate">Browser Menu (⋮) → <b>Install app</b></p>
+        <span id="directOrderStripBtn" class="text-indigo-700 font-extrabold shrink-0">
+          Direct Order <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
+        </span>
+      </div>
+
+      <!-- New Highlight Banner -->
+      <div onclick="switchAppPage('offers')" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950 to-amber-950 text-white p-3.5 shadow-md border border-amber-300/30 cursor-pointer flex items-center justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <span id="heroBannerTag" class="inline-block text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">
+            ✨ New Arrivals • 2026
+          </span>
+          <h2 id="heroBannerHeading" class="text-sm font-black leading-snug text-white">
+            Festive &amp; Daily Cotton Wear
+          </h2>
+          <p id="heroBannerSub" class="text-[10px] text-rose-100/90 leading-tight">
+            Pure Cotton Kurti, Dress &amp; Home Linen • Tap for Offers
+          </p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-slate-950 flex items-center justify-center shrink-0 shadow-lg">
+          <i class="fa-solid fa-gift text-lg"></i>
         </div>
       </div>
-      <button type="button" onclick="showInstallStepsModal()" id="installGuideBtn" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shrink-0">
-        How?
-      </button>
-    </div>
 
-    <!-- Admin Controls Mount -->
-    <div id="adminControlsMount"></div>
-
-    <!-- Category Strip -->
-    <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 shadow-2xs">
-      <div class="flex gap-2.5 overflow-x-auto no-scrollbar" id="categoryTabs"></div>
-    </div>
-
-    <!-- Sale Offer Mount -->
-    <div id="saleOfferPublicMount"></div>
-
-    <!-- Instagram Reels Section -->
-    <section id="reelsSectionMount" class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs space-y-2.5"></section>
-
-    <!-- Catalog Items Grid -->
-    <div class="space-y-2">
-      <div class="flex items-center justify-between px-0.5">
-        <h2 id="catalogSectionHeading" class="text-xs font-black text-slate-800 tracking-wide">For You • New Collection</h2>
-        <span id="itemsCountBadge" class="text-[10px] font-bold text-slate-500"></span>
+      <!-- Home Screen Install Guide Banner -->
+      <div id="installGuideCard" class="bg-white rounded-xl p-2.5 shadow-2xs border border-rose-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="installGuideIconBadge" class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-600 to-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0">
+            CC
+          </div>
+          <div class="min-w-0">
+            <p id="installGuideTitle" class="text-[11px] font-black text-slate-900 truncate">Install App on Home Screen</p>
+            <p id="installGuideSub" class="text-[10px] text-slate-500 truncate">Browser Menu (⋮) → <b>Install app</b></p>
+          </div>
+        </div>
+        <button type="button" onclick="showInstallStepsModal()" id="installGuideBtn" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shrink-0">
+          How?
+        </button>
       </div>
-      <div id="itemsList" class="grid grid-cols-2 gap-2"></div>
+
+      <!-- Admin Controls Mount -->
+      <div id="adminControlsMount"></div>
+
+      <!-- Category Strip -->
+      <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 shadow-2xs">
+        <div class="flex gap-2.5 overflow-x-auto no-scrollbar" id="categoryTabs"></div>
+      </div>
+
+      <!-- Compact Reels Strip on Home -->
+      <section id="reelsHomeStripMount" class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs space-y-2.5"></section>
+
+      <!-- Catalog Items Grid -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 id="catalogSectionHeading" class="text-xs font-black text-slate-800 tracking-wide">For You • New Collection</h2>
+          <span id="itemsCountBadge" class="text-[10px] font-bold text-slate-500"></span>
+        </div>
+        <div id="itemsList" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Admin Khata Mount -->
+      <div id="adminKhataMount"></div>
     </div>
 
-    <!-- Admin Khata Mount -->
-    <div id="adminKhataMount"></div>
+    <!-- ==================== PAGE 2: REELS PAGE ==================== -->
+    <div id="pageViewReels" class="hidden space-y-3 page-animate">
+      <div id="reelsDedicatedMount"></div>
+    </div>
+
+    <!-- ==================== PAGE 3: OFFERS PAGE ==================== -->
+    <div id="pageViewOffers" class="hidden space-y-3 page-animate">
+      <div id="saleOfferPublicMount"></div>
+      <div id="offersHighlightCardsMount"></div>
+    </div>
+
+    <!-- ==================== PAGE 4: SAVED WISHLIST PAGE ==================== -->
+    <div id="pageViewSaved" class="hidden space-y-3 page-animate">
+      <div id="savedWishlistMount"></div>
+    </div>
+
   </main>
 
   <!-- Product Detail Modal -->
@@ -154,9 +195,14 @@
     <div onclick="event.stopPropagation()" class="max-w-md w-full bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
         <span id="detailCatBadge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-rose-100 text-rose-700">CATEGORY</span>
-        <button type="button" onclick="closeProductDetailModal()" id="detailCloseBtn" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-bold text-slate-700">
-          Close ✕
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="detailWishlistBtn" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200">
+            <i class="fa-regular fa-heart"></i>
+          </button>
+          <button type="button" onclick="closeProductDetailModal()" id="detailCloseBtn" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-bold text-slate-700">
+            Close ✕
+          </button>
+        </div>
       </div>
 
       <div class="overflow-y-auto p-3.5 space-y-3">
@@ -254,18 +300,23 @@
 
   <!-- Bottom Navigation -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg">
-    <div class="max-w-md mx-auto grid grid-cols-4 text-[10px] font-bold">
-      <button type="button" onclick="bottomNavHome()" id="navBtnHome" class="py-2 flex flex-col items-center gap-0.5 text-rose-600">
+    <div class="max-w-md mx-auto grid grid-cols-5 text-[10px] font-bold">
+      <button type="button" onclick="switchAppPage('home')" id="navBtnHome" class="py-2 flex flex-col items-center gap-0.5 text-rose-600">
         <i class="fa-solid fa-house text-sm"></i>
         <span id="navLabelHome">Home</span>
       </button>
-      <button type="button" onclick="bottomNavReels()" id="navBtnReels" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
+      <button type="button" onclick="switchAppPage('reels')" id="navBtnReels" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
         <i class="fa-solid fa-clapperboard text-sm text-pink-600"></i>
         <span id="navLabelReels">Reels</span>
       </button>
-      <button type="button" onclick="bottomNavOffers()" id="navBtnOffers" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
+      <button type="button" onclick="switchAppPage('offers')" id="navBtnOffers" class="py-2 flex flex-col items-center gap-0.5 text-slate-600">
         <i class="fa-solid fa-tags text-sm text-amber-600"></i>
         <span id="navLabelOffers">Offers</span>
+      </button>
+      <button type="button" onclick="switchAppPage('saved')" id="navBtnSaved" class="relative py-2 flex flex-col items-center gap-0.5 text-slate-600">
+        <i class="fa-solid fa-heart text-sm"></i>
+        <span id="navLabelSaved">Saved</span>
+        <span id="savedNavBadge" class="hidden absolute top-1 right-2.5 bg-rose-600 text-white text-[8px] font-black px-1 rounded-full leading-tight">0</span>
       </button>
       <button type="button" onclick="openDirectWhatsAppInquiry()" class="py-2 flex flex-col items-center gap-0.5 text-emerald-700">
         <i class="fa-brands fa-whatsapp text-sm"></i>
@@ -285,6 +336,9 @@
         searchPlaceholder: "Search Dress, Kurti, Bedsheet, Towel or Nighty...",
         deliveryPrefix: "All India Delivery",
         directOrder: "Direct Order",
+        heroTag: "✨ New Arrivals • 2026",
+        heroHeading: "Festive & Daily Cotton Wear",
+        heroSub: "Pure Cotton Kurti, Dress & Home Linen • Tap for Offers",
         installTitle: "Install App on Home Screen",
         installSub: "Browser Menu (⋮) → <b>Install app</b>",
         installHow: "How?",
@@ -314,19 +368,32 @@
         orderOnWa: "Order on WhatsApp",
         noPhoto: "Photo not available",
         reelsTitle: "Video Finds • Instagram Reels",
-        reelsSub: "Swipe Left ↔ Right to watch reels",
+        reelsSub: "Watch latest outfit reels & order on WhatsApp",
+        viewAllReelsBtn: "All Reels →",
         latestReelsBtn: "Latest Reels",
         watchReelHint: "Watch Reel",
         noReels: "No Reels added yet.",
+        offersPageTitle: "Special Offers & Store Perks",
         comingSoonBadge: "COMING SOON",
         startsOnPrefix: "Starts on",
         saleBadgePrefix: "Day Sale",
         saleDateConnector: "to",
         noSaleItems: "No items added to Sale Offer yet.",
         noActiveSale: "No active Sale Offer right now.",
+        perk1Title: "All India Delivery",
+        perk1Desc: "Safe parcel shipping from Vapi across India.",
+        perk2Title: "Direct WhatsApp Order",
+        perk2Desc: "Confirm size, photos & order directly on WhatsApp.",
+        perk3Title: "Pure Cotton Quality",
+        perk3Desc: "Trusted ladies garments & home collection since 2018.",
+        savedPageTitle: "Saved Items",
+        savedPageSub: "Items saved with ❤️ for quick ordering",
+        noSavedItems: "No saved items yet. Tap ❤️ on any item to save it here.",
+        browseCatalogBtn: "Browse Collection",
         navHome: "Home",
         navReels: "Reels",
         navOffers: "Offers",
+        navSaved: "Saved",
         shareApp: "Share App",
         waInquiry: "WhatsApp Inquiry",
         contactAddr: "Contact & Address",
@@ -407,6 +474,9 @@
         searchPlaceholder: "Dress, Kurti, Bedsheet, Towel या Nighty खोजें...",
         deliveryPrefix: "All India Delivery",
         directOrder: "Direct Order",
+        heroTag: "✨ नया कलेक्शन • 2026",
+        heroHeading: "फेस्टिव और डेली कॉटन वियर",
+        heroSub: "Pure Cotton Kurti, Dress और Home Linen • Offers के लिए टैप करें",
         installTitle: "Home Screen पर App Install करें",
         installSub: "Browser Menu (⋮) → <b>Install app</b>",
         installHow: "कैसे?",
@@ -436,19 +506,32 @@
         orderOnWa: "WhatsApp पर ऑर्डर करें",
         noPhoto: "फोटो उपलब्ध नहीं है",
         reelsTitle: "Video Finds • Instagram Reels",
-        reelsSub: "Left ↔ Right स्वाइप करके Reels देखें",
+        reelsSub: "नए आउटफिट Reels देखें और WhatsApp पर ऑर्डर करें",
+        viewAllReelsBtn: "सभी Reels →",
         latestReelsBtn: "Latest Reels",
         watchReelHint: "Reel देखें",
         noReels: "अभी कोई Reel नहीं जोड़ी गई है।",
+        offersPageTitle: "स्पेशल ऑफर्स और स्टोर फायदे",
         comingSoonBadge: "COMING SOON",
         startsOnPrefix: "शुरू होगा",
         saleBadgePrefix: "दिन की सेल",
         saleDateConnector: "से",
         noSaleItems: "Sale Offer में अभी कोई आइटम नहीं है।",
         noActiveSale: "अभी कोई Sale Offer चालू नहीं है।",
+        perk1Title: "All India Delivery",
+        perk1Desc: "वापी से पूरे भारत में सुरक्षित पार्सल डिलीवरी।",
+        perk2Title: "सीधा WhatsApp ऑर्डर",
+        perk2Desc: "साइज और फोटो कन्फर्म करके सीधे WhatsApp पर ऑर्डर करें।",
+        perk3Title: "Pure Cotton क्वालिटी",
+        perk3Desc: "2018 से भरोसेमंद Dress, Kurti, Bedsheet, Towel और Nighty।",
+        savedPageTitle: "सेव किए गए आइटम",
+        savedPageSub: "❤️ से सेव किए गए आइटम",
+        noSavedItems: "अभी कोई आइटम सेव नहीं है। किसी भी आइटम पर ❤️ दबाएं।",
+        browseCatalogBtn: "कलेक्शन देखें",
         navHome: "Home",
         navReels: "Reels",
         navOffers: "Offers",
+        navSaved: "Saved",
         shareApp: "Share App",
         waInquiry: "WhatsApp पूछताछ",
         contactAddr: "संपर्क और पता",
@@ -529,6 +612,9 @@
         searchPlaceholder: "Dress, Kurti, Bedsheet, Towel કે Nighty શોધો...",
         deliveryPrefix: "All India Delivery",
         directOrder: "Direct Order",
+        heroTag: "✨ નવું કલેક્શન • 2026",
+        heroHeading: "ફેસ્ટિવ અને ડેઈલી કોટન વેર",
+        heroSub: "Pure Cotton Kurti, Dress અને Home Linen • Offers માટે ટેપ કરો",
         installTitle: "Home Screen પર App તરીકે Install કરો",
         installSub: "Browser મેનુ (⋮) → <b>Install app</b>",
         installHow: "કેવી રીતે?",
@@ -558,19 +644,32 @@
         orderOnWa: "WhatsApp પર ઓર્ડર કરો",
         noPhoto: "ફોટો ઉપલબ્ધ નથી",
         reelsTitle: "Video Finds • Instagram Reels",
-        reelsSub: "Left ↔ Right સ્વાઇપ કરીને રીલ્સ જુઓ",
+        reelsSub: "નવી Reels જુઓ અને WhatsApp પર ઓર્ડર કરો",
+        viewAllReelsBtn: "બધી Reels →",
         latestReelsBtn: "Latest Reels",
         watchReelHint: "રીલ જુઓ",
         noReels: "હજુ કોઈ Reel ઉમેરી નથી.",
+        offersPageTitle: "સ્પેશિયલ ઑફર્સ અને સ્ટોર ફાયદા",
         comingSoonBadge: "COMING SOON",
         startsOnPrefix: "શરૂ થશે",
         saleBadgePrefix: "દિવસનો સેલ",
         saleDateConnector: "થી",
         noSaleItems: "હજુ સેલ ઑફરમાં કોઈ આઈટમ ઉમેરી નથી.",
         noActiveSale: "અત્યારે કોઈ ખાસ Sale Offer ચાલુ નથી.",
+        perk1Title: "All India Delivery",
+        perk1Desc: "વાપીથી સમગ્ર ભારતમાં સુરક્ષિત પાર્સલ ડિલિવરી.",
+        perk2Title: "સીધો WhatsApp ઓર્ડર",
+        perk2Desc: "સાઈઝ અને ફોટા કન્ફર્મ કરીને સીધો WhatsApp પર ઓર્ડર કરો.",
+        perk3Title: "Pure Cotton ક્વોલિટી",
+        perk3Desc: "2018 થી વિશ્વાસપાત્ર Dress, Kurti, Bedsheet, Towel અને Nighty.",
+        savedPageTitle: "સેવ કરેલી આઈટમ્સ",
+        savedPageSub: "❤️ થી સેવ કરેલી પસંદગીની આઈટમ્સ",
+        noSavedItems: "હજુ કોઈ આઈટમ સેવ કરી નથી. કોઈ પણ આઈટમ પર ❤️ દબાવો.",
+        browseCatalogBtn: "કલેક્શન જુઓ",
         navHome: "Home",
         navReels: "Reels",
         navOffers: "Offers",
+        navSaved: "Saved",
         shareApp: "Share App",
         waInquiry: "WhatsApp પૂછપરછ",
         contactAddr: "સંપર્ક & સરનામું",
@@ -671,6 +770,7 @@
       { key: "Nighty", label: "Nighty", icon: "fa-moon", bg: "from-purple-600 to-indigo-600" }
     ];
 
+    let activePage = "home";
     let activeCategory = "All";
     let isAdmin = false;
     let adminPin = localStorage.getItem("cotton_collection_pin_v1") || "1234";
@@ -685,6 +785,87 @@
     let modalPhotoTitleText = "";
     let activeDetailItemId = null;
     let selectedDetailSize = "";
+
+    let savedWishlistIds = JSON.parse(localStorage.getItem("cotton_collection_wishlist_v1") || "[]").map(Number);
+
+    function isItemSaved(itemId) {
+      return savedWishlistIds.includes(Number(itemId));
+    }
+
+    function toggleSaveItem(itemId, ev) {
+      if (ev) ev.stopPropagation();
+      const numId = Number(itemId);
+      if (savedWishlistIds.includes(numId)) {
+        savedWishlistIds = savedWishlistIds.filter((id) => id !== numId);
+      } else {
+        savedWishlistIds.unshift(numId);
+      }
+      localStorage.setItem("cotton_collection_wishlist_v1", JSON.stringify(savedWishlistIds));
+      updateSavedNavBadge();
+      renderItems();
+      renderSavedWishlistPage();
+      if (activeDetailItemId === numId) {
+        updateDetailWishlistButton(numId);
+      }
+    }
+
+    function updateSavedNavBadge() {
+      const badge = document.getElementById("savedNavBadge");
+      if (!badge) return;
+      const validCount = savedWishlistIds.filter((id) => items.some((it) => Number(it.id) === id)).length;
+      if (validCount > 0) {
+        badge.innerText = String(validCount);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function updateDetailWishlistButton(itemId) {
+      const btn = document.getElementById("detailWishlistBtn");
+      if (!btn) return;
+      const saved = isItemSaved(itemId);
+      btn.innerHTML = saved
+        ? `<i class="fa-solid fa-heart text-rose-600"></i>`
+        : `<i class="fa-regular fa-heart text-slate-500"></i>`;
+      btn.onclick = (ev) => toggleSaveItem(itemId, ev);
+    }
+
+    function switchAppPage(pageKey) {
+      activePage = pageKey;
+      const pages = {
+        home: document.getElementById("pageViewHome"),
+        reels: document.getElementById("pageViewReels"),
+        offers: document.getElementById("pageViewOffers"),
+        saved: document.getElementById("pageViewSaved")
+      };
+      Object.entries(pages).forEach(([k, el]) => {
+        if (!el) return;
+        el.classList.toggle("hidden", k !== pageKey);
+      });
+
+      const navBtns = {
+        home: document.getElementById("navBtnHome"),
+        reels: document.getElementById("navBtnReels"),
+        offers: document.getElementById("navBtnOffers"),
+        saved: document.getElementById("navBtnSaved")
+      };
+      Object.entries(navBtns).forEach(([k, btn]) => {
+        if (!btn) return;
+        if (k === pageKey) {
+          btn.classList.remove("text-slate-600");
+          btn.classList.add("text-rose-600");
+        } else {
+          btn.classList.remove("text-rose-600");
+          btn.classList.add("text-slate-600");
+        }
+      });
+
+      if (pageKey === "reels") renderReelsViews();
+      if (pageKey === "offers") renderOffersPage();
+      if (pageKey === "saved") renderSavedWishlistPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     let voterId = localStorage.getItem("cotton_collection_voter_v1");
     if (!voterId) {
@@ -716,6 +897,7 @@
           liveRatingsMap = data;
           localStorage.setItem("cotton_collection_ratings_v1", JSON.stringify(liveRatingsMap));
           renderItems();
+          renderSavedWishlistPage();
           if (activeDetailItemId !== null) {
             renderDetailRatingUi(activeDetailItemId);
           }
@@ -734,6 +916,7 @@
       localStorage.setItem("cotton_collection_ratings_v1", JSON.stringify(liveRatingsMap));
 
       renderItems();
+      renderSavedWishlistPage();
       renderDetailRatingUi(itemId);
 
       if (FIREBASE_DB_URL) {
@@ -937,41 +1120,6 @@
 
     document.addEventListener("click", () => closeTopMenu());
 
-    function setActiveBottomNav(key) {
-      const home = document.getElementById("navBtnHome");
-      const reels = document.getElementById("navBtnReels");
-      const offers = document.getElementById("navBtnOffers");
-      [home, reels, offers].forEach((b) => {
-        if (!b) return;
-        b.classList.remove("text-rose-600");
-        b.classList.add("text-slate-600");
-      });
-      if (key === "home" && home) { home.classList.remove("text-slate-600"); home.classList.add("text-rose-600"); }
-      if (key === "reels" && reels) { reels.classList.remove("text-slate-600"); reels.classList.add("text-rose-600"); }
-      if (key === "offers" && offers) { offers.classList.remove("text-slate-600"); offers.classList.add("text-rose-600"); }
-    }
-
-    function bottomNavHome() {
-      setActiveBottomNav("home");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function bottomNavReels() {
-      setActiveBottomNav("reels");
-      const sec = document.getElementById("reelsSectionMount");
-      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function bottomNavOffers() {
-      setActiveBottomNav("offers");
-      const mount = document.getElementById("saleOfferPublicMount");
-      if (mount && mount.innerHTML.trim()) {
-        mount.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        alert(t("noActiveSale"));
-      }
-    }
-
     function handleSecretBadgeTap() {
       if (isAdmin) return;
       secretTapCount += 1;
@@ -987,6 +1135,7 @@
       const pin = prompt(t("enterPinPrompt"));
       if (pin === adminPin) {
         isAdmin = true;
+        switchAppPage("home");
         renderAllAdminAndCustomerViews();
       } else if (pin !== null) {
         alert(t("wrongPinAlert"));
@@ -1430,6 +1579,7 @@
       document.getElementById("detailSelectSizeLabel").innerText = t("selectSize");
       document.getElementById("detailOrderBtnText").innerText = t("orderOnWa");
 
+      updateDetailWishlistButton(item.id);
       renderDetailRatingUi(item.id);
 
       const photoArr = Array.isArray(item.photos) ? item.photos : [];
@@ -1531,6 +1681,10 @@
       document.getElementById("searchItemInput").placeholder = t("searchPlaceholder");
       document.getElementById("deliveryStripText").innerHTML = `${t("deliveryPrefix")} • <b id="deliveryStripLocation">${shopInfo.location || "Vapi"}</b>`;
       document.getElementById("directOrderStripBtn").innerHTML = `${t("directOrder")} <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>`;
+      document.getElementById("heroBannerTag").innerText = t("heroTag");
+      document.getElementById("heroBannerHeading").innerText = t("heroHeading");
+      document.getElementById("heroBannerSub").innerText = t("heroSub");
+
       document.getElementById("installGuideTitle").innerText = t("installTitle");
       document.getElementById("installGuideSub").innerHTML = t("installSub");
       document.getElementById("installGuideBtn").innerText = t("installHow");
@@ -1539,6 +1693,7 @@
       document.getElementById("navLabelHome").innerText = t("navHome");
       document.getElementById("navLabelReels").innerText = t("navReels");
       document.getElementById("navLabelOffers").innerText = t("navOffers");
+      document.getElementById("navLabelSaved").innerText = t("navSaved");
 
       const heading = document.getElementById("catalogSectionHeading");
       if (heading) {
@@ -1611,102 +1766,114 @@
       if (!confirm(t("confirmDeleteReel"))) return;
       reelsList = reelsList.filter((r) => r.id !== reelId);
       saveShopState(true);
-      renderReelsSection();
+      renderReelsViews();
     }
 
-    function renderReelsSection() {
-      const mount = document.getElementById("reelsSectionMount");
-      if (!mount) return;
-      if (!reelsList.length && !isAdmin) {
-        mount.classList.add("hidden");
-        return;
-      }
-      mount.classList.remove("hidden");
+    function buildSingleReelCardHtml(r, isFullPageGrid) {
+      const orderPayload = JSON.stringify({
+        category: "Instagram Reel",
+        name: r.title,
+        size: r.size,
+        price: Number(r.price || 0)
+      }).replace(/'/g, "&apos;");
 
+      const priceLineHtml = Number(r.price) > 0
+        ? `₹${Number(r.price).toLocaleString()} • ${r.size}`
+        : `${r.size} • ${t("watchReelHint")}`;
+
+      const coverHtml = r.coverPhoto
+        ? `<img src="${r.coverPhoto}" alt="${r.title}" class="w-full h-full object-cover object-center">`
+        : `<div class="w-full h-full bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 flex flex-col items-center justify-center text-white p-3 text-center">
+            <i class="fa-brands fa-instagram text-3xl mb-1.5 drop-shadow"></i>
+            <span class="text-[11px] font-black leading-tight line-clamp-2">${r.title}</span>
+          </div>`;
+
+      const widthClass = isFullPageGrid ? "w-full" : "w-[165px] shrink-0 snap-start";
+      const heightClass = isFullPageGrid ? "h-52" : "h-40";
+
+      return `
+        <div class="${widthClass} rounded-xl overflow-hidden border border-slate-200 bg-slate-900 text-white shadow-sm flex flex-col justify-between">
+          <a href="${r.reelUrl}" target="_blank" rel="noopener" class="relative ${heightClass} block overflow-hidden group">
+            ${coverHtml}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/35"></div>
+            <span class="absolute top-2 left-2 bg-black/60 text-white text-[9px] font-bold px-2 py-0.5 rounded-full border border-white/25">
+              <i class="fa-brands fa-instagram text-pink-400 mr-1"></i>Reel
+            </span>
+            <span class="absolute inset-0 flex items-center justify-center">
+              <span class="w-10 h-10 rounded-full bg-white/90 text-rose-600 flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-play text-xs ml-0.5"></i>
+              </span>
+            </span>
+            <div class="absolute bottom-2 inset-x-2">
+              <p class="text-[11px] font-bold leading-tight line-clamp-1">${r.title}</p>
+              <p class="text-[10px] text-amber-300 font-extrabold truncate">${priceLineHtml}</p>
+            </div>
+          </a>
+
+          <div class="p-1.5 bg-white text-slate-800 flex items-center gap-1">
+            <button type="button" onclick='orderOnWhatsApp(${orderPayload})' class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>${t("orderNow")}</span>
+            </button>
+            ${isAdmin ? `
+              <button type="button" onclick="deleteReel(${r.id})" class="px-2 py-1.5 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReelsViews() {
       const instaHandle = String(shopInfo.insta || "cottoncollection2018").replace(/^@/, "").trim();
       const latestInstaUrl = `https://www.instagram.com/${instaHandle}/`;
 
-      const cardsHtml = reelsList.length ? reelsList.map((r) => {
-        const orderPayload = JSON.stringify({
-          category: "Instagram Reel",
-          name: r.title,
-          size: r.size,
-          price: Number(r.price || 0)
-        }).replace(/'/g, "&apos;");
-
-        const priceLineHtml = Number(r.price) > 0
-          ? `₹${Number(r.price).toLocaleString()} • ${r.size}`
-          : `${r.size} • ${t("watchReelHint")}`;
-
-        const coverHtml = r.coverPhoto
-          ? `<img src="${r.coverPhoto}" alt="${r.title}" class="w-full h-full object-cover object-center">`
-          : `<div class="w-full h-full bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 flex flex-col items-center justify-center text-white p-3 text-center">
-              <i class="fa-brands fa-instagram text-3xl mb-1.5 drop-shadow"></i>
-              <span class="text-[11px] font-black leading-tight line-clamp-2">${r.title}</span>
-            </div>`;
-
-        return `
-          <div class="w-[175px] shrink-0 snap-start rounded-xl overflow-hidden border border-slate-200 bg-slate-900 text-white shadow-sm flex flex-col justify-between">
-            <a href="${r.reelUrl}" target="_blank" rel="noopener" class="relative h-44 block overflow-hidden group">
-              ${coverHtml}
-              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/35"></div>
-              <span class="absolute top-2 left-2 bg-black/60 text-white text-[9px] font-bold px-2 py-0.5 rounded-full border border-white/25">
-                <i class="fa-brands fa-instagram text-pink-400 mr-1"></i>Reel
-              </span>
-              <span class="absolute inset-0 flex items-center justify-center">
-                <span class="w-10 h-10 rounded-full bg-white/90 text-rose-600 flex items-center justify-center shadow-lg">
-                  <i class="fa-solid fa-play text-xs ml-0.5"></i>
+      const homeMount = document.getElementById("reelsHomeStripMount");
+      if (homeMount) {
+        if (!reelsList.length) {
+          homeMount.classList.add("hidden");
+        } else {
+          homeMount.classList.remove("hidden");
+          homeMount.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center text-xs shrink-0">
+                  <i class="fa-brands fa-instagram"></i>
                 </span>
-              </span>
-              <div class="absolute bottom-2 inset-x-2">
-                <p class="text-[11px] font-bold leading-tight line-clamp-1">${r.title}</p>
-                <p class="text-[10px] text-amber-300 font-extrabold truncate">${priceLineHtml}</p>
+                <h2 class="text-xs font-black text-slate-900 truncate">${t("reelsTitle")}</h2>
               </div>
-            </a>
-
-            <div class="p-1.5 bg-white text-slate-800 flex items-center gap-1">
-              <button type="button" onclick='orderOnWhatsApp(${orderPayload})' class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1">
-                <i class="fa-brands fa-whatsapp"></i>
-                <span>${t("orderNow")}</span>
+              <button type="button" onclick="switchAppPage('reels')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-extrabold shrink-0">
+                ${t("viewAllReelsBtn")}
               </button>
-              ${isAdmin ? `
-                <button type="button" onclick="deleteReel(${r.id})" class="px-2 py-1.5 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              ` : ""}
             </div>
-          </div>
-        `;
-      }).join("") : `<p class="text-xs text-slate-400 py-2">${t("noReels")}</p>`;
+            <div class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-0.5">
+              ${reelsList.map((r) => buildSingleReelCardHtml(r, false)).join("")}
+            </div>
+          `;
+        }
+      }
 
-      mount.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center text-xs shrink-0">
-              <i class="fa-brands fa-instagram"></i>
-            </span>
-            <div class="min-w-0">
-              <h2 class="text-xs font-black text-slate-900 leading-none truncate">${t("reelsTitle")}</h2>
-              <p class="text-[10px] text-slate-500 mt-0.5 truncate">${t("reelsSub")}</p>
+      const pageMount = document.getElementById("reelsDedicatedMount");
+      if (pageMount) {
+        const gridHtml = reelsList.length
+          ? `<div class="grid grid-cols-2 gap-2.5">${reelsList.map((r) => buildSingleReelCardHtml(r, true)).join("")}</div>`
+          : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200">${t("noReels")}</div>`;
+
+        pageMount.innerHTML = `
+          <div class="bg-gradient-to-r from-pink-600 via-rose-600 to-amber-600 rounded-2xl p-3.5 text-white shadow flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black">${t("reelsTitle")}</h2>
+              <p class="text-[10px] text-amber-100 mt-0.5">${t("reelsSub")}</p>
             </div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <a href="${latestInstaUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[10px] font-extrabold flex items-center gap-1">
+            <a href="${latestInstaUrl}" target="_blank" rel="noopener" class="bg-white text-pink-700 text-[10px] font-black px-3 py-1.5 rounded-xl shadow shrink-0 flex items-center gap-1">
               <i class="fa-brands fa-instagram"></i>
               <span>${t("latestReelsBtn")}</span>
             </a>
-            <button type="button" onclick="scrollGalleryById('reelsSwipeTrack', -1)" class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-[10px] flex items-center justify-center">
-              <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <button type="button" onclick="scrollGalleryById('reelsSwipeTrack', 1)" class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-[10px] flex items-center justify-center">
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
           </div>
-        </div>
-        <div id="reelsSwipeTrack" class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-0.5">
-          ${cardsHtml}
-        </div>
-      `;
+          ${gridHtml}
+        `;
+      }
     }
 
     function renderAdminControlsMount() {
@@ -1886,7 +2053,7 @@
       if (!confirm(t("confirmDeleteSale"))) return;
       saleCampaign.items = (saleCampaign.items || []).filter((x) => x.id !== saleItemId);
       saveShopState(true);
-      renderSaleOfferPublicMount();
+      renderOffersPage();
     }
 
     function orderSaleItemOnWhatsApp(sItem) {
@@ -1914,105 +2081,144 @@
       return st === "live" || st === "upcoming";
     }
 
-    function renderSaleOfferPublicMount() {
+    function renderOffersPage() {
       const mount = document.getElementById("saleOfferPublicMount");
+      const perksMount = document.getElementById("offersHighlightCardsMount");
       const saleStatus = getSaleStatus();
       const valid = isSaleCurrentlyValid();
       const sItems = Array.isArray(saleCampaign.items) ? saleCampaign.items : [];
+
       if (!valid || (!sItems.length && !isAdmin)) {
-        mount.innerHTML = "";
-        return;
-      }
-
-      const isUpcoming = saleStatus === "upcoming";
-
-      const cardsHtml = sItems.length ? sItems.map((sItem) => {
-        const photoArr = Array.isArray(sItem.photos) ? sItem.photos : [];
-        const hasMultiple = photoArr.length > 1;
-        const offPct = sItem.oldPrice && sItem.oldPrice > sItem.offerPrice
-          ? Math.round(((sItem.oldPrice - sItem.offerPrice) / sItem.oldPrice) * 100)
-          : 0;
-
-        const payload = JSON.stringify({
-          name: sItem.name,
-          size: sItem.size,
-          offerPrice: sItem.offerPrice,
-          oldPrice: sItem.oldPrice || 0
-        }).replace(/'/g, "&apos;");
-
-        const galleryHtml = photoArr.length ? `
-          <div class="relative bg-slate-100">
-            <div id="sale-gallery-${sItem.id}" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
-              ${photoArr.map((src, idx) => `
-                <div onclick="openPhotoModalBySaleId(${sItem.id}, ${idx})" class="w-full shrink-0 snap-center h-44 cursor-pointer relative">
-                  <img src="${src}" alt="${sItem.name} ${idx + 1}" class="w-full h-full object-cover object-center">
-                  <span class="absolute top-2 left-2 ${isUpcoming ? "bg-indigo-700" : "bg-rose-600"} text-white text-[10px] font-black px-2 py-0.5 rounded shadow">
-                    ${isUpcoming ? t("comingSoonBadge") : "SALE"} • ${idx + 1}/${photoArr.length}
-                  </span>
-                </div>
-              `).join("")}
-            </div>
-            ${hasMultiple ? `
-              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center">
-                <i class="fa-solid fa-chevron-left text-xs"></i>
-              </button>
-              <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center">
-                <i class="fa-solid fa-chevron-right text-xs"></i>
-              </button>
-            ` : ""}
+        mount.innerHTML = `
+          <div class="bg-gradient-to-r from-amber-500 via-rose-600 to-pink-600 rounded-2xl p-4 text-white shadow space-y-1">
+            <h2 class="text-sm font-black">${t("offersPageTitle")}</h2>
+            <p class="text-[11px] text-amber-100">${t("noActiveSale")}</p>
           </div>
-        ` : "";
+        `;
+      } else {
+        const isUpcoming = saleStatus === "upcoming";
+        const cardsHtml = sItems.length ? sItems.map((sItem) => {
+          const photoArr = Array.isArray(sItem.photos) ? sItem.photos : [];
+          const hasMultiple = photoArr.length > 1;
+          const offPct = sItem.oldPrice && sItem.oldPrice > sItem.offerPrice
+            ? Math.round(((sItem.oldPrice - sItem.offerPrice) / sItem.oldPrice) * 100)
+            : 0;
 
-        return `
-          <div class="bg-white rounded-xl overflow-hidden shadow-2xs border border-amber-200">
-            ${galleryHtml}
-            <div class="p-2.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <h4 class="font-bold text-xs text-slate-900 truncate">${sItem.name}</h4>
-                <p class="text-[10px] text-slate-500">${t("sizeWord")}: <b class="text-slate-700">${sItem.size}</b></p>
-                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                  <span class="text-sm font-black text-slate-900">₹${Number(sItem.offerPrice).toLocaleString()}</span>
-                  ${sItem.oldPrice ? `<span class="text-[10px] text-slate-400 line-through">₹${Number(sItem.oldPrice).toLocaleString()}</span>` : ""}
-                  ${offPct > 0 ? `<span class="text-[10px] font-extrabold text-emerald-700">${offPct}% off</span>` : ""}
+          const payload = JSON.stringify({
+            name: sItem.name,
+            size: sItem.size,
+            offerPrice: sItem.offerPrice,
+            oldPrice: sItem.oldPrice || 0
+          }).replace(/'/g, "&apos;");
+
+          const galleryHtml = photoArr.length ? `
+            <div class="relative bg-slate-100">
+              <div id="sale-gallery-${sItem.id}" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
+                ${photoArr.map((src, idx) => `
+                  <div onclick="openPhotoModalBySaleId(${sItem.id}, ${idx})" class="w-full shrink-0 snap-center h-44 cursor-pointer relative">
+                    <img src="${src}" alt="${sItem.name} ${idx + 1}" class="w-full h-full object-cover object-center">
+                    <span class="absolute top-2 left-2 ${isUpcoming ? "bg-indigo-700" : "bg-rose-600"} text-white text-[10px] font-black px-2 py-0.5 rounded shadow">
+                      ${isUpcoming ? t("comingSoonBadge") : "SALE"} • ${idx + 1}/${photoArr.length}
+                    </span>
+                  </div>
+                `).join("")}
+              </div>
+              ${hasMultiple ? `
+                <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center">
+                  <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <button type="button" onclick="scrollGalleryById('sale-gallery-${sItem.id}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/55 text-white w-7 h-7 rounded-full flex items-center justify-center">
+                  <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+              ` : ""}
+            </div>
+          ` : "";
+
+          return `
+            <div class="bg-white rounded-xl overflow-hidden shadow-2xs border border-amber-200">
+              ${galleryHtml}
+              <div class="p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h4 class="font-bold text-xs text-slate-900 truncate">${sItem.name}</h4>
+                  <p class="text-[10px] text-slate-500">${t("sizeWord")}: <b class="text-slate-700">${sItem.size}</b></p>
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                    <span class="text-sm font-black text-slate-900">₹${Number(sItem.offerPrice).toLocaleString()}</span>
+                    ${sItem.oldPrice ? `<span class="text-[10px] text-slate-400 line-through">₹${Number(sItem.oldPrice).toLocaleString()}</span>` : ""}
+                    ${offPct > 0 ? `<span class="text-[10px] font-extrabold text-emerald-700">${offPct}% off</span>` : ""}
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  ${isUpcoming ? `
+                    <span class="bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold px-2 py-1 rounded-lg">
+                      ${t("comingSoonBadge")}
+                    </span>
+                  ` : `
+                    <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
+                      <i class="fa-brands fa-whatsapp mr-1"></i>${t("orderNow")}
+                    </button>
+                  `}
+                  ${isAdmin ? `
+                    <button type="button" onclick="deleteSaleOfferItem(${sItem.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  ` : ""}
                 </div>
               </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                ${isUpcoming ? `
-                  <span class="bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold px-2 py-1 rounded-lg">
-                    ${t("comingSoonBadge")}
-                  </span>
-                ` : `
-                  <button type="button" onclick='orderSaleItemOnWhatsApp(${payload})' class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
-                    <i class="fa-brands fa-whatsapp mr-1"></i>${t("orderNow")}
-                  </button>
-                `}
-                ${isAdmin ? `
-                  <button type="button" onclick="deleteSaleOfferItem(${sItem.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                ` : ""}
+            </div>
+          `;
+        }).join("") : `<p class="text-xs text-amber-100 text-center py-2">${t("noSaleItems")}</p>`;
+
+        const topBadgeHtml = isUpcoming
+          ? `<span class="text-[9px] font-black uppercase tracking-wider bg-indigo-950/75 text-amber-200 px-2 py-0.5 rounded-full border border-amber-300/40">⏳ ${t("comingSoonBadge")} • ${t("startsOnPrefix")} ${formatDisplayDate(saleCampaign.startDate)}</span>`
+          : `<span class="text-[9px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">🔥 ${saleCampaign.days} ${t("saleBadgePrefix")}</span>`;
+
+        mount.innerHTML = `
+          <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-xl p-3 shadow border border-amber-300 space-y-2">
+            <div class="text-white">
+              ${topBadgeHtml}
+              <h2 class="text-sm font-black mt-1 drop-shadow">${saleCampaign.title}</h2>
+              <p class="text-[10px] text-amber-100 font-semibold">
+                ${formatDisplayDate(saleCampaign.startDate)} ${t("saleDateConnector")} ${formatDisplayDate(saleCampaign.endDate)}
+              </p>
+            </div>
+            <div class="space-y-2">${cardsHtml}</div>
+          </section>
+        `;
+      }
+
+      if (perksMount) {
+        perksMount.innerHTML = `
+          <div class="space-y-2">
+            <div class="bg-white rounded-xl p-3 border border-slate-200/90 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-truck-fast text-sm"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-black text-slate-900">${t("perk1Title")}</h3>
+                <p class="text-[11px] text-slate-600 mt-0.5">${t("perk1Desc")}</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200/90 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-black text-slate-900">${t("perk2Title")}</h3>
+                <p class="text-[11px] text-slate-600 mt-0.5">${t("perk2Desc")}</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200/90 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-award text-sm"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-black text-slate-900">${t("perk3Title")}</h3>
+                <p class="text-[11px] text-slate-600 mt-0.5">${t("perk3Desc")}</p>
               </div>
             </div>
           </div>
         `;
-      }).join("") : `<p class="text-xs text-amber-100 text-center py-2">${t("noSaleItems")}</p>`;
-
-      const topBadgeHtml = isUpcoming
-        ? `<span class="text-[9px] font-black uppercase tracking-wider bg-indigo-950/75 text-amber-200 px-2 py-0.5 rounded-full border border-amber-300/40">⏳ ${t("comingSoonBadge")} • ${t("startsOnPrefix")} ${formatDisplayDate(saleCampaign.startDate)}</span>`
-        : `<span class="text-[9px] font-black uppercase tracking-wider bg-black/35 px-2 py-0.5 rounded-full">🔥 ${saleCampaign.days} ${t("saleBadgePrefix")}</span>`;
-
-      mount.innerHTML = `
-        <section class="bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 rounded-xl p-3 shadow border border-amber-300 space-y-2">
-          <div class="text-white">
-            ${topBadgeHtml}
-            <h2 class="text-sm font-black mt-1 drop-shadow">${saleCampaign.title}</h2>
-            <p class="text-[10px] text-amber-100 font-semibold">
-              ${formatDisplayDate(saleCampaign.startDate)} ${t("saleDateConnector")} ${formatDisplayDate(saleCampaign.endDate)}
-            </p>
-          </div>
-          <div class="space-y-2">${cardsHtml}</div>
-        </section>
-      `;
+      }
     }
 
     function renderAdminKhataMount() {
@@ -2150,6 +2356,8 @@
       items = items.filter((x) => x.id !== id);
       saveShopState(true);
       renderItems();
+      renderSavedWishlistPage();
+      updateSavedNavBadge();
     }
 
     function orderOnWhatsApp(item) {
@@ -2165,6 +2373,98 @@
         `• Size: *${item.size}*\n` +
         priceLine;
       window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function buildProductCardElement(item) {
+      const safePayload = JSON.stringify({
+        category: item.category,
+        name: item.name,
+        size: item.size,
+        price: item.price
+      }).replace(/'/g, "&apos;");
+
+      const photoArr = Array.isArray(item.photos) ? item.photos : [];
+      const stats = getItemRatingStats(item.id);
+      const saved = isItemSaved(item.id);
+
+      const ratingBadgeHtml = stats.count > 0 && stats.avg !== null
+        ? `
+          <span class="inline-flex items-center gap-0.5 bg-[#23bb75] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
+            ${stats.avg.toFixed(1)} <i class="fa-solid fa-star text-[8px]"></i>
+          </span>
+          <span class="text-[10px] text-slate-400 font-semibold">(${stats.count})</span>
+        `
+        : `
+          <span class="inline-flex items-center gap-0.5 bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
+            ${t("rateBadgeText")} <i class="fa-solid fa-star text-[8px]"></i>
+          </span>
+        `;
+
+      const heartBtnHtml = `
+        <button type="button" onclick="toggleSaveItem(${item.id}, event)" aria-label="Save item" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-white/95 shadow flex items-center justify-center text-xs ${
+          saved ? "text-rose-600" : "text-slate-400 hover:text-rose-500"
+        }">
+          <i class="${saved ? "fa-solid" : "fa-regular"} fa-heart"></i>
+        </button>
+      `;
+
+      const thumbHtml = photoArr.length
+        ? `
+          <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-slate-100 cursor-pointer overflow-hidden">
+            <img src="${photoArr[0]}" alt="${item.name}" class="w-full h-full object-cover object-center">
+            <span class="absolute top-1.5 left-1.5 bg-white/95 text-slate-800 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-2xs">
+              ${item.category}
+            </span>
+            ${heartBtnHtml}
+            ${photoArr.length > 1 ? `
+              <span class="absolute bottom-1.5 right-1.5 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-images mr-0.5"></i>${photoArr.length}
+              </span>
+            ` : ""}
+          </div>
+        `
+        : `
+          <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-rose-50/80 cursor-pointer flex flex-col items-center justify-center text-rose-300">
+            ${heartBtnHtml}
+            <i class="fa-solid fa-shirt text-2xl mb-1"></i>
+            <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">${item.category}</span>
+          </div>
+        `;
+
+      const card = document.createElement("div");
+      card.className = "bg-white rounded-lg overflow-hidden border border-slate-200/90 flex flex-col justify-between";
+      card.innerHTML = `
+        <div>
+          ${thumbHtml}
+          <div onclick="openProductDetailModal(${item.id})" class="p-2 cursor-pointer space-y-1">
+            <h3 class="text-[11px] font-medium text-slate-800 line-clamp-1 leading-tight">${item.name}</h3>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-sm font-extrabold text-slate-900">₹${Number(item.price).toLocaleString()}</span>
+              <span class="text-[9px] font-semibold text-slate-500">${t("freeDelivery")}</span>
+            </div>
+            <p class="text-[10px] text-slate-500 truncate">${t("sizeWord")}: <b class="text-slate-700">${item.size}</b> • ${t("stockWord")}: ${item.stock}</p>
+            <div class="flex items-center gap-1 pt-0.5">
+              ${ratingBadgeHtml}
+            </div>
+          </div>
+        </div>
+
+        <div class="px-2 pb-2 space-y-1">
+          <button type="button" onclick='orderOnWhatsApp(${safePayload})' class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-md flex items-center justify-center gap-1">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>${t("orderNow")}</span>
+          </button>
+          ${isAdmin ? `
+            <div class="flex items-center justify-between gap-1 pt-0.5">
+              <button type="button" onclick="editItemPrice(${item.id})" class="flex-1 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">₹</button>
+              <button type="button" onclick="adjustStock(${item.id}, -1)" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold">-</button>
+              <button type="button" onclick="adjustStock(${item.id}, 1)" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold">+</button>
+              <button type="button" onclick="deleteItem(${item.id})" class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return card;
     }
 
     function renderItems() {
@@ -2187,83 +2487,39 @@
       }
 
       filtered.forEach((item) => {
-        const safePayload = JSON.stringify({
-          category: item.category,
-          name: item.name,
-          size: item.size,
-          price: item.price
-        }).replace(/'/g, "&apos;");
+        list.appendChild(buildProductCardElement(item));
+      });
+    }
 
-        const photoArr = Array.isArray(item.photos) ? item.photos : [];
-        const stats = getItemRatingStats(item.id);
-        const ratingBadgeHtml = stats.count > 0 && stats.avg !== null
-          ? `
-            <span class="inline-flex items-center gap-0.5 bg-[#23bb75] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
-              ${stats.avg.toFixed(1)} <i class="fa-solid fa-star text-[8px]"></i>
-            </span>
-            <span class="text-[10px] text-slate-400 font-semibold">(${stats.count})</span>
-          `
-          : `
-            <span class="inline-flex items-center gap-0.5 bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
-              ${t("rateBadgeText")} <i class="fa-solid fa-star text-[8px]"></i>
-            </span>
-          `;
+    function renderSavedWishlistPage() {
+      const mount = document.getElementById("savedWishlistMount");
+      if (!mount) return;
+      const savedItems = items.filter((it) => savedWishlistIds.includes(Number(it.id)));
 
-        const thumbHtml = photoArr.length
-          ? `
-            <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-slate-100 cursor-pointer overflow-hidden">
-              <img src="${photoArr[0]}" alt="${item.name}" class="w-full h-full object-cover object-center">
-              <span class="absolute top-1.5 left-1.5 bg-white/95 text-slate-800 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-2xs">
-                ${item.category}
-              </span>
-              ${photoArr.length > 1 ? `
-                <span class="absolute bottom-1.5 right-1.5 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-                  <i class="fa-solid fa-images mr-0.5"></i>${photoArr.length}
-                </span>
-              ` : ""}
-            </div>
-          `
-          : `
-            <div onclick="openProductDetailModal(${item.id})" class="relative h-40 bg-rose-50/80 cursor-pointer flex flex-col items-center justify-center text-rose-300">
-              <i class="fa-solid fa-shirt text-2xl mb-1"></i>
-              <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">${item.category}</span>
-            </div>
-          `;
+      mount.innerHTML = `
+        <div class="bg-gradient-to-r from-rose-600 to-pink-600 rounded-2xl p-3.5 text-white shadow">
+          <h2 class="text-sm font-black"><i class="fa-solid fa-heart mr-1.5"></i>${t("savedPageTitle")}</h2>
+          <p class="text-[10px] text-rose-100 mt-0.5">${t("savedPageSub")}</p>
+        </div>
+        <div id="savedGridContainer" class="grid grid-cols-2 gap-2"></div>
+      `;
 
-        const card = document.createElement("div");
-        card.className = "bg-white rounded-lg overflow-hidden border border-slate-200/90 flex flex-col justify-between";
-        card.innerHTML = `
-          <div>
-            ${thumbHtml}
-            <div onclick="openProductDetailModal(${item.id})" class="p-2 cursor-pointer space-y-1">
-              <h3 class="text-[11px] font-medium text-slate-800 line-clamp-1 leading-tight">${item.name}</h3>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-sm font-extrabold text-slate-900">₹${Number(item.price).toLocaleString()}</span>
-                <span class="text-[9px] font-semibold text-slate-500">${t("freeDelivery")}</span>
-              </div>
-              <p class="text-[10px] text-slate-500 truncate">${t("sizeWord")}: <b class="text-slate-700">${item.size}</b> • ${t("stockWord")}: ${item.stock}</p>
-              <div class="flex items-center gap-1 pt-0.5">
-                ${ratingBadgeHtml}
-              </div>
-            </div>
-          </div>
-
-          <div class="px-2 pb-2 space-y-1">
-            <button type="button" onclick='orderOnWhatsApp(${safePayload})' class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-md flex items-center justify-center gap-1">
-              <i class="fa-brands fa-whatsapp"></i>
-              <span>${t("orderNow")}</span>
+      const grid = document.getElementById("savedGridContainer");
+      if (!savedItems.length) {
+        grid.innerHTML = `
+          <div class="col-span-2 bg-white rounded-2xl p-6 text-center border border-slate-200 space-y-3">
+            <i class="fa-regular fa-heart text-3xl text-rose-300"></i>
+            <p class="text-xs text-slate-500">${t("noSavedItems")}</p>
+            <button type="button" onclick="switchAppPage('home')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl">
+              ${t("browseCatalogBtn")}
             </button>
-            ${isAdmin ? `
-              <div class="flex items-center justify-between gap-1 pt-0.5">
-                <button type="button" onclick="editItemPrice(${item.id})" class="flex-1 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">₹</button>
-                <button type="button" onclick="adjustStock(${item.id}, -1)" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold">-</button>
-                <button type="button" onclick="adjustStock(${item.id}, 1)" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold">+</button>
-                <button type="button" onclick="deleteItem(${item.id})" class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
-              </div>
-            ` : ""}
           </div>
         `;
-        list.appendChild(card);
+        return;
+      }
+
+      savedItems.forEach((item) => {
+        grid.appendChild(buildProductCardElement(item));
       });
     }
 
@@ -2338,9 +2594,11 @@
       renderTopMenu();
       renderAdminControlsMount();
       renderTabs();
-      renderSaleOfferPublicMount();
-      renderReelsSection();
+      renderOffersPage();
+      renderReelsViews();
       renderItems();
+      renderSavedWishlistPage();
+      updateSavedNavBadge();
       renderAdminKhataMount();
     }
 
