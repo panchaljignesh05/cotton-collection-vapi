@@ -1058,14 +1058,16 @@
     }
 
     async function shareAppAction() {
+      const cleanUrl = window.location.origin + window.location.pathname;
       const shareTitle = `${shopInfo.name} — ${shopInfo.location}`;
-      const shareText = `${shopInfo.name} (${shopInfo.location})`;
+      const shareText = `${shopInfo.name} (${shopInfo.location}) — ${cleanUrl}`;
 
       if (navigator.share) {
         try {
           await navigator.share({
             title: shareTitle,
-            text: shareText
+            text: shareTitle,
+            url: cleanUrl
           });
           return;
         } catch (_) {}
