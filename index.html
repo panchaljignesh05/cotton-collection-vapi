@@ -54,6 +54,7 @@
   <input type="file" id="shopLogoInput" accept="image/*" class="hidden" onchange="handleShopLogoUpload(event)">
   <input type="file" id="shopBannerInput" accept="image/*" class="hidden" onchange="handleShopBannerUpload(event)">
   <input type="file" id="cardItemPhotoInput" accept="image/*" multiple class="hidden" onchange="handleCardPhotoUpload(event)">
+  <input type="file" id="categoryBoxPhotoInput" accept="image/*" class="hidden" onchange="handleCategoryBoxPhotoUpload(event)">
   <input type="file" id="shopRestoreInput" accept=".json,application/json" class="hidden" onchange="importShopBackup(event)">
 
   <!-- Header Box -->
@@ -156,10 +157,19 @@
       <!-- Admin Controls Mount -->
       <div id="adminControlsMount"></div>
 
-      <!-- Category Strip -->
+      <!-- Category Strip (Photo Boxes) -->
       <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 shadow-2xs">
         <div class="flex gap-2.5 overflow-x-auto no-scrollbar" id="categoryTabs"></div>
       </div>
+
+      <!-- Meesho-Style Shop Collection Photo Cards Grid -->
+      <section class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 id="shopCategoriesGridTitle" class="text-xs font-black text-slate-900">Shop by Collection</h2>
+          <span class="text-[10px] font-bold text-rose-600">Tap to Filter</span>
+        </div>
+        <div id="shopCategoryPhotoCardsGrid" class="grid grid-cols-3 gap-2"></div>
+      </section>
 
       <!-- Compact Reels Strip on Home -->
       <section id="reelsHomeStripMount" class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs space-y-2.5"></section>
@@ -344,6 +354,7 @@
         heroTag: "✨ New Arrivals • 2026",
         heroHeading: "Festive & Daily Cotton Wear",
         heroSub: "Pure Cotton Kurti, Dress & Home Linen • Tap for Offers",
+        shopByCollection: "Shop by Collection",
         installTitle: "Install App on Home Screen",
         installSub: "Browser Menu (⋮) → <b>Install app</b>",
         installHow: "How?",
@@ -423,6 +434,7 @@
         itemStockPh: "Stock (pcs)",
         selectPhotos1Plus: "Select Photos (1+)",
         addItemBtn: "+ Add Item",
+        catPhotoManagerTitle: "Category Box Photos (Admin)",
         addReelTitle: "Add Instagram Reel (Video Finds)",
         reelTitlePh: "Reel Item Name",
         reelSizePh: "Size (e.g. M, L, XL)",
@@ -482,6 +494,7 @@
         heroTag: "✨ नया कलेक्शन • 2026",
         heroHeading: "फेस्टिव और डेली कॉटन वियर",
         heroSub: "Pure Cotton Kurti, Dress और Home Linen • Offers के लिए टैप करें",
+        shopByCollection: "कलेक्शन के अनुसार देखें",
         installTitle: "Home Screen पर App Install करें",
         installSub: "Browser Menu (⋮) → <b>Install app</b>",
         installHow: "कैसे?",
@@ -561,6 +574,7 @@
         itemStockPh: "Stock (पीस)",
         selectPhotos1Plus: "फोटो चुनें (1+)",
         addItemBtn: "+ आइटम जोड़ें",
+        catPhotoManagerTitle: "कैटेगरी बॉक्स फोटो बदलें (Admin)",
         addReelTitle: "नई Instagram Reel जोड़ें (Video Finds)",
         reelTitlePh: "Reel आइटम का नाम",
         reelSizePh: "Size (जैसे M, L, XL)",
@@ -620,6 +634,7 @@
         heroTag: "✨ નવું કલેક્શન • 2026",
         heroHeading: "ફેસ્ટિવ અને ડેઈલી કોટન વેર",
         heroSub: "Pure Cotton Kurti, Dress અને Home Linen • Offers માટે ટેપ કરો",
+        shopByCollection: "કલેક્શન મુજબ જુઓ",
         installTitle: "Home Screen પર App તરીકે Install કરો",
         installSub: "Browser મેનુ (⋮) → <b>Install app</b>",
         installHow: "કેવી રીતે?",
@@ -699,6 +714,7 @@
         itemStockPh: "સ્ટોક (નંગ)",
         selectPhotos1Plus: "ફોટા પસંદ કરો (1+)",
         addItemBtn: "+ આઈટમ ઉમેરો",
+        catPhotoManagerTitle: "કેટેગરી બોક્સના ફોટા બદલો (Admin)",
         addReelTitle: "નવી Instagram Reel ઉમેરો (Video Finds)",
         reelTitlePh: "રીલ આઈટમનું નામ",
         reelSizePh: "સાઈઝ (દા.ત. M, L, XL)",
@@ -774,6 +790,42 @@
       { key: "Towel", label: "Towel", icon: "fa-rug", bg: "from-teal-500 to-emerald-600" },
       { key: "Nighty", label: "Nighty", icon: "fa-moon", bg: "from-purple-600 to-indigo-600" }
     ];
+
+    let categoryPhotosMap = JSON.parse(localStorage.getItem("cotton_collection_cat_photos_v1") || "{}");
+    let activeCategoryPhotoKey = null;
+
+    function getCategoryPhotoSrc(catKey) {
+      if (categoryPhotosMap && categoryPhotosMap[catKey]) {
+        return categoryPhotosMap[catKey];
+      }
+      const match = items.find((it) => it.category === catKey && Array.isArray(it.photos) && it.photos[0]);
+      return match ? match.photos[0] : "";
+    }
+
+    function triggerCategoryPhotoUpload(catKey) {
+      if (!isAdmin) return;
+      activeCategoryPhotoKey = catKey;
+      document.getElementById("categoryBoxPhotoInput").click();
+    }
+
+    function handleCategoryBoxPhotoUpload(ev) {
+      if (!isAdmin) return;
+      const file = ev.target.files && ev.target.files[0];
+      const catKey = activeCategoryPhotoKey;
+      activeCategoryPhotoKey = null;
+      ev.target.value = "";
+      if (!file || !catKey) return;
+      compressImageFile(file, 640, 0.86, function (dataUrl) {
+        categoryPhotosMap[catKey] = dataUrl;
+        try {
+          localStorage.setItem("cotton_collection_cat_photos_v1", JSON.stringify(categoryPhotosMap));
+        } catch (_) {}
+        if (isAdmin) pushPublicCatalogToFirebase();
+        renderTabs();
+        renderShopCategoryPhotoCardsGrid();
+        renderAdminControlsMount();
+      });
+    }
 
     let activePage = "home";
     let activeCategory = "All";
@@ -1085,6 +1137,7 @@
       try {
         const payload = {
           shopInfo,
+          categoryPhotosMap,
           items: items.map((it) => ({
             ...it,
             photos: Array.isArray(it.photos) ? it.photos : []
@@ -1115,6 +1168,10 @@
         if (data.shopInfo) {
           shopInfo = { ...shopInfo, ...data.shopInfo };
           localStorage.setItem("cotton_collection_info_v1", JSON.stringify(shopInfo));
+        }
+        if (data.categoryPhotosMap && typeof data.categoryPhotosMap === "object") {
+          categoryPhotosMap = { ...categoryPhotosMap, ...data.categoryPhotosMap };
+          localStorage.setItem("cotton_collection_cat_photos_v1", JSON.stringify(categoryPhotosMap));
         }
         if (Array.isArray(data.items)) {
           items = data.items.map((it) => ({
@@ -1394,6 +1451,7 @@
     function saveShopState(syncToCloud) {
       try {
         localStorage.setItem("cotton_collection_info_v1", JSON.stringify(shopInfo));
+        localStorage.setItem("cotton_collection_cat_photos_v1", JSON.stringify(categoryPhotosMap));
         localStorage.setItem("cotton_collection_items_v1", JSON.stringify(items));
         localStorage.setItem("cotton_collection_reels_v1", JSON.stringify(reelsList));
         localStorage.setItem("cotton_collection_sale_v1", JSON.stringify(saleCampaign));
@@ -1527,6 +1585,8 @@
           if (loadedCount === files.length) {
             saveShopState(true);
             renderItems();
+            renderTabs();
+            renderShopCategoryPhotoCardsGrid();
             if (activeDetailItemId === targetId) openProductDetailModal(targetId);
           }
         });
@@ -1707,6 +1767,8 @@
       document.getElementById("heroBannerTag").innerText = t("heroTag");
       document.getElementById("heroBannerHeading").innerText = t("heroHeading");
       document.getElementById("heroBannerSub").innerText = t("heroSub");
+      const gridTitleEl = document.getElementById("shopCategoriesGridTitle");
+      if (gridTitleEl) gridTitleEl.innerText = t("shopByCollection");
 
       document.getElementById("installGuideTitle").innerText = t("installTitle");
       document.getElementById("installGuideSub").innerHTML = t("installSub");
@@ -1906,6 +1968,18 @@
         return;
       }
 
+      const catPhotoButtonsHtml = CATEGORIES.map((c) => {
+        const hasCustom = Boolean(categoryPhotosMap && categoryPhotosMap[c.key]);
+        return `
+          <button type="button" onclick="triggerCategoryPhotoUpload('${c.key}')" class="px-2 py-1.5 rounded-lg border text-[10px] font-extrabold flex items-center justify-between gap-1 ${
+            hasCustom ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-slate-50 border-slate-300 text-slate-700"
+          }">
+            <span class="truncate">${c.label}</span>
+            <span>${hasCustom ? "✓" : "+📷"}</span>
+          </button>
+        `;
+      }).join("");
+
       const computedEnd = addDaysToIso(saleCampaign.startDate, saleCampaign.days);
       mount.innerHTML = `
         <div class="space-y-3">
@@ -1936,6 +2010,11 @@
               <button type="button" onclick="addNewItem()" class="col-span-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl py-2.5 shadow">
                 ${t("addItemBtn")}
               </button>
+            </div>
+
+            <div class="border-t border-slate-100 pt-2.5 space-y-1.5">
+              <p class="text-[11px] font-black text-indigo-700"><i class="fa-solid fa-camera mr-1"></i>${t("catPhotoManagerTitle")}</p>
+              <div class="grid grid-cols-3 gap-1.5">${catPhotoButtonsHtml}</div>
             </div>
           </div>
 
@@ -2289,33 +2368,87 @@
       `;
     }
 
+    function selectCategoryFilter(catKey) {
+      activeCategory = catKey;
+      const heading = document.getElementById("catalogSectionHeading");
+      const catObj = CATEGORIES.find((x) => x.key === catKey);
+      if (heading) {
+        heading.innerText = catKey === "All" ? t("forYou") : `${catObj ? catObj.label : catKey} ${t("collectionSuffix")}`;
+      }
+      renderTabs();
+      renderShopCategoryPhotoCardsGrid();
+      renderItems();
+    }
+
     function renderTabs() {
       const wrap = document.getElementById("categoryTabs");
       wrap.innerHTML = "";
       CATEGORIES.forEach((catObj) => {
         const active = catObj.key === activeCategory;
+        const photoSrc = getCategoryPhotoSrc(catObj.key);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.onclick = () => {
-          activeCategory = catObj.key;
-          const heading = document.getElementById("catalogSectionHeading");
-          if (heading) {
-            heading.innerText = catObj.key === "All" ? t("forYou") : `${catObj.label} ${t("collectionSuffix")}`;
-          }
-          renderTabs();
-          renderItems();
-        };
-        btn.className = "flex flex-col items-center gap-1 shrink-0 min-w-[54px] focus:outline-none";
+        btn.onclick = () => selectCategoryFilter(catObj.key);
+        btn.className = "flex flex-col items-center gap-1 shrink-0 min-w-[56px] focus:outline-none";
+
+        const boxInnerHtml = photoSrc
+          ? `<img src="${photoSrc}" alt="${catObj.label}" class="w-full h-full object-cover object-center">`
+          : `<div class="w-full h-full bg-gradient-to-br ${catObj.bg} text-white flex items-center justify-center"><i class="fa-solid ${catObj.icon} text-sm"></i></div>`;
+
         btn.innerHTML = `
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${catObj.bg} text-white flex items-center justify-center shadow-sm ${
-            active ? "ring-2 ring-offset-1 ring-rose-600 scale-105" : "opacity-85"
+          <div class="w-12 h-12 rounded-2xl overflow-hidden shadow-sm ${
+            active ? "ring-2 ring-offset-1 ring-rose-600 scale-105" : "opacity-90 border border-slate-200"
           } transition-transform">
-            <i class="fa-solid ${catObj.icon} text-sm"></i>
+            ${boxInnerHtml}
           </div>
           <span class="text-[10px] font-extrabold ${active ? "text-rose-700" : "text-slate-600"}">${catObj.label}</span>
           <span class="w-4 h-0.5 rounded-full ${active ? "bg-rose-600" : "bg-transparent"}"></span>
         `;
         wrap.appendChild(btn);
+      });
+    }
+
+    function renderShopCategoryPhotoCardsGrid() {
+      const grid = document.getElementById("shopCategoryPhotoCardsGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      CATEGORIES.filter((c) => c.key !== "All").forEach((catObj) => {
+        const photoSrc = getCategoryPhotoSrc(catObj.key);
+        const count = items.filter((it) => it.category === catObj.key).length;
+        const active = activeCategory === catObj.key;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => {
+          selectCategoryFilter(catObj.key);
+          const listEl = document.getElementById("itemsList");
+          if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        card.className = `group rounded-xl overflow-hidden border text-left bg-slate-50 flex flex-col ${
+          active ? "border-rose-500 ring-2 ring-rose-200" : "border-slate-200/90"
+        }`;
+
+        const visualHtml = photoSrc
+          ? `<img src="${photoSrc}" alt="${catObj.label}" class="w-full h-24 object-cover object-center group-hover:scale-105 transition-transform duration-200">`
+          : `<div class="w-full h-24 bg-gradient-to-br ${catObj.bg} text-white flex flex-col items-center justify-center gap-1">
+              <i class="fa-solid ${catObj.icon} text-xl"></i>
+              <span class="text-[9px] font-bold opacity-90">${count} ${t("itemsSuffix")}</span>
+            </div>`;
+
+        card.innerHTML = `
+          <div class="relative overflow-hidden">
+            ${visualHtml}
+            <span class="absolute bottom-1 right-1 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+              ${count}
+            </span>
+          </div>
+          <div class="px-2 py-1.5 bg-white flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold text-slate-800 truncate">${catObj.label}</span>
+            <i class="fa-solid fa-chevron-right text-[9px] text-rose-600 shrink-0"></i>
+          </div>
+        `;
+        grid.appendChild(card);
       });
     }
 
@@ -2346,6 +2479,8 @@
       document.getElementById("newPrice").value = "";
       saveShopState(true);
       renderItems();
+      renderTabs();
+      renderShopCategoryPhotoCardsGrid();
     }
 
     function editItemPrice(id) {
@@ -2379,6 +2514,8 @@
       items = items.filter((x) => x.id !== id);
       saveShopState(true);
       renderItems();
+      renderTabs();
+      renderShopCategoryPhotoCardsGrid();
       renderSavedWishlistPage();
       updateSavedNavBadge();
     }
@@ -2576,7 +2713,7 @@
 
     function exportShopBackup() {
       if (!isAdmin) return;
-      const data = { shopInfo, items, reelsList, saleCampaign, khataEntries, exportedAt: new Date().toISOString() };
+      const data = { shopInfo, categoryPhotosMap, items, reelsList, saleCampaign, khataEntries, exportedAt: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2593,6 +2730,7 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (parsed.shopInfo) shopInfo = parsed.shopInfo;
+        if (parsed.categoryPhotosMap && typeof parsed.categoryPhotosMap === "object") categoryPhotosMap = parsed.categoryPhotosMap;
         if (Array.isArray(parsed.items)) {
           items = parsed.items.map((it) => ({
             ...it,
@@ -2617,6 +2755,7 @@
       renderTopMenu();
       renderAdminControlsMount();
       renderTabs();
+      renderShopCategoryPhotoCardsGrid();
       renderOffersPage();
       renderReelsViews();
       renderItems();
